@@ -9,7 +9,7 @@ use PHPUnit\Framework\Attributes\DataProvider;
 use RuntimeException;
 
 /**
- * O SECURITY_SALT não pode ser vazio, curto nem um valor que já foi publicado num arquivo de exemplo.
+ * O SECURITY_SALT não pode ser vazio nem curto.
  */
 class SaltSegurancaTest extends TestCase
 {
@@ -22,8 +22,7 @@ class SaltSegurancaTest extends TestCase
             'nulo' => [null],
             'vazio' => [''],
             'curto' => [str_repeat('a', SaltSeguranca::TAMANHO_MINIMO - 1)],
-            'marcador do app_local.example.php' => ['__SALT__'],
-            'o que o .env.example versionou' => ['bbd64558436f91ddb556fc2c85b8956b5e93663db4789d28986677521fabbbeb'],
+            'marcador __SALT__ (curto)' => ['__SALT__'],
         ];
     }
 

@@ -48,6 +48,7 @@ use Cake\Utility\Security;
 use Cake\I18n\DateTime;
 use Cake\ORM\TableRegistry;
 use App\Application;
+use App\Configuracao\ConfiguracaoPlugins;
 use App\I18n\Regional;
 use App\Criptografia\SaltSeguranca;
 use App\Log\Engine\EventosSegurancaLog;
@@ -100,6 +101,13 @@ try {
     error_log($e->getMessage());
     exit('Application configuration error. Please contact the administrator.' . "\n");
 }
+
+/*
+ * O config/app.php dos plugins locais (plugins/<Plugin>/config/app.php), por cima do config/app.php do
+ * core e antes do app_local.php: uma edição montada sobre o core (um plugin) tem a própria configuração
+ * de Cache, Datasources, Log, Error... sem alterar o config/app.php, que é do core.
+ */
+ConfiguracaoPlugins::carregar(require CONFIG . 'plugins.php', ROOT . DS . 'plugins');
 
 /*
  * Load an environment local configuration file to provide overrides to your configuration.
