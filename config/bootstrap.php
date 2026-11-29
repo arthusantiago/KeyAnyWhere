@@ -49,6 +49,7 @@ use Cake\I18n\DateTime;
 use Cake\ORM\TableRegistry;
 use App\Application;
 use App\I18n\Regional;
+use App\Criptografia\SaltSeguranca;
 use App\Log\Engine\EventosSegurancaLog;
 
 /**
@@ -197,7 +198,7 @@ if (!in_array('eventos_seguranca', Log::configured(), true)) {
         'levels' => [],
     ]);
 }
-Security::setSalt(Configure::consume('Security.salt'));
+Security::setSalt(SaltSeguranca::validar(Configure::consume('Security.salt')));
 
 /*
  * Setup detectors for mobile and tablet.

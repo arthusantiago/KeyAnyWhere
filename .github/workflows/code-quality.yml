@@ -74,6 +74,9 @@ jobs:
       - name: Create .env and config/app.php for PHPStan bootstrap
         run: |
           cp config/.env.example config/.env
+          SECURITY_SALT=$(php -r "echo bin2hex(random_bytes(32));")
+          sed -i "s/^export SECURITY_SALT=.*/export SECURITY_SALT=\"${SECURITY_SALT}\"/" config/.env
+          sed -i "s/^export DB_TEST_PASSWORD=.*/export DB_TEST_PASSWORD=\"postgres\"/" config/.env
           cp config/app.example.php config/app.php
 
       - name: Run PHPStan
@@ -131,6 +134,9 @@ jobs:
       - name: Create .env and config/app.php
         run: |
           cp config/.env.example config/.env
+          SECURITY_SALT=$(php -r "echo bin2hex(random_bytes(32));")
+          sed -i "s/^export SECURITY_SALT=.*/export SECURITY_SALT=\"${SECURITY_SALT}\"/" config/.env
+          sed -i "s/^export DB_TEST_PASSWORD=.*/export DB_TEST_PASSWORD=\"postgres\"/" config/.env
           KEY_CRIPTOGRAFIC=$(php -r "echo sodium_bin2hex(sodium_crypto_secretbox_keygen());")
           sed -i "s/^export KEY_CRIPTOGRAFIC=.*/export KEY_CRIPTOGRAFIC=\"${KEY_CRIPTOGRAFIC}\"/" config/.env
           cp config/app.example.php config/app.php
