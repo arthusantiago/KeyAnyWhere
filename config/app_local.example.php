@@ -75,22 +75,16 @@ return [
     ],
 
     /*
-     * Email configuration.
-     *
-     * Host and credential configuration in case you are using SmtpTransport
-     *
-     * See app.php for more configuration options.
+     * E-mail: o config/app.php já lê host, porta, TLS, usuário e senha das variáveis
+     * EMAIL_TRANSPORT_DEFAULT_* (ver config/.env.example). Descomente só para fixar um valor aqui.
      */
-    'EmailTransport' => [
-        'default' => [
-            'host' => env('EMAIL_TRANSPORT_DEFAULT_HOST'),
-            'port' => 465,
-            'username' => env('EMAIL_TRANSPORT_DEFAULT_USER'),
-            'password' => env('EMAIL_TRANSPORT_DEFAULT_PASSWORD'),
-            'client' => null,
-            'tls' => false,
-        ],
-    ],
+    //'EmailTransport' => [
+    //    'default' => [
+    //        'host' => 'ssl://smtp.exemplo.com.br',
+    //        'port' => 465,
+    //        'tls' => false,
+    //    ],
+    //],
 
     'Session' => [
         /* Modificando o nome do cookie para permitir execução no Google Chrome, no localhost. */

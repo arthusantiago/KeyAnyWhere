@@ -216,16 +216,21 @@ return [
      * appropriate file to src/Mailer/Transport. Transports should be named
      * 'YourTransport.php', where 'Your' is the name of the transport.
      */
+    /*
+     * SMTP pronto para uso, configurado pelas variáveis EMAIL_TRANSPORT_DEFAULT_* (ver config/.env.example).
+     * O core ainda não envia e-mail. Porta 465 (padrão): SSL implícito, host com o prefixo `ssl://` e
+     * `tls` desligado. Porta 587: STARTTLS, host sem prefixo e EMAIL_TRANSPORT_DEFAULT_TLS=true.
+     */
     'EmailTransport' => [
         'default' => [
             'className' => SmtpTransport::class,
             'host' => env('EMAIL_TRANSPORT_DEFAULT_HOST'),
-            'port' => 465,
+            'port' => (int)env('EMAIL_TRANSPORT_DEFAULT_PORT', 465),
             'timeout' => 30,
             'username' => env('EMAIL_TRANSPORT_DEFAULT_USER'),
             'password' => env('EMAIL_TRANSPORT_DEFAULT_PASSWORD'),
             'client' => null,
-            'tls' => false,
+            'tls' => filter_var(env('EMAIL_TRANSPORT_DEFAULT_TLS', false), FILTER_VALIDATE_BOOLEAN),
         ],
     ],
 
@@ -241,7 +246,7 @@ return [
     'Email' => [
         'default' => [
             'transport' => 'default',
-            'from' => 'you@localhost',
+            'from' => env('EMAIL_DEFAULT_FROM', 'you@localhost'),
             /*
              * Will by default be set to config value of App.encoding, if that exists otherwise to UTF-8.
              */
@@ -280,6 +285,7 @@ return [
             'persistent' => false,
             'timezone' => 'UTC',
             'host' => env('DB_DEFAULT_HOST'),
+            'port' => env('DB_DEFAULT_PORT', 5432),
             'username' => env('DB_DEFAULT_USER'),
             'password' => env('DB_DEFAULT_PASSWORD'),
             'database' => env('DB_DEFAULT_NAME'),
@@ -356,7 +362,6 @@ return [
             'className' => FileLog::class,
             'path' => LOGS,
             'file' => 'debug',
-            'url' => env('LOG_DEBUG_URL', null),
             'scopes' => null,
             'levels' => ['debug'],
             'formatter' => ['className' => JsonFormatter::class, 'app' => 'keyanywhere'],
@@ -365,7 +370,6 @@ return [
             'className' => FileLog::class,
             'path' => LOGS,
             'file' => 'notice',
-            'url' => env('LOG_DEBUG_URL', null),
             'scopes' => null,
             'levels' => ['notice'],
             'formatter' => ['className' => JsonFormatter::class, 'app' => 'keyanywhere'],
@@ -374,7 +378,6 @@ return [
             'className' => FileLog::class,
             'path' => LOGS,
             'file' => 'info',
-            'url' => env('LOG_DEBUG_URL', null),
             'scopes' => null,
             'levels' => ['info'],
             'formatter' => ['className' => JsonFormatter::class, 'app' => 'keyanywhere'],
@@ -383,7 +386,6 @@ return [
             'className' => FileLog::class,
             'path' => LOGS,
             'file' => 'warning',
-            'url' => env('LOG_ERROR_URL', null),
             'scopes' => null,
             'levels' => ['warning'],
             'formatter' => ['className' => JsonFormatter::class, 'app' => 'keyanywhere'],
@@ -392,7 +394,6 @@ return [
             'className' => FileLog::class,
             'path' => LOGS,
             'file' => 'error',
-            'url' => env('LOG_ERROR_URL', null),
             'scopes' => null,
             'levels' => ['error'],
             'formatter' => ['className' => JsonFormatter::class, 'app' => 'keyanywhere'],
@@ -401,7 +402,6 @@ return [
             'className' => FileLog::class,
             'path' => LOGS,
             'file' => 'critical',
-            'url' => env('LOG_ERROR_URL', null),
             'scopes' => null,
             'levels' => ['critical'],
             'formatter' => ['className' => JsonFormatter::class, 'app' => 'keyanywhere'],
@@ -410,7 +410,6 @@ return [
             'className' => FileLog::class,
             'path' => LOGS,
             'file' => 'alert',
-            'url' => env('LOG_ERROR_URL', null),
             'scopes' => null,
             'levels' => ['alert'],
             'formatter' => ['className' => JsonFormatter::class, 'app' => 'keyanywhere'],
@@ -419,7 +418,6 @@ return [
             'className' => FileLog::class,
             'path' => LOGS,
             'file' => 'emergency',
-            'url' => env('LOG_ERROR_URL', null),
             'scopes' => null,
             'levels' => ['emergency'],
             'formatter' => ['className' => JsonFormatter::class, 'app' => 'keyanywhere'],
@@ -430,7 +428,6 @@ return [
             'className' => FileLog::class,
             'path' => LOGS,
             'file' => 'seguranca',
-            'url' => env('LOG_ERROR_URL', null),
             'scopes' => ['seguranca'],
             'levels' => [],
             'formatter' => ['className' => JsonFormatter::class, 'app' => 'keyanywhere'],
