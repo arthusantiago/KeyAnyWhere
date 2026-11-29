@@ -4,6 +4,7 @@
  * @var iterable<\App\Model\Entity\Auditoria> $ultimasAlteracoes
  * @var iterable<\App\Model\Entity\EventoSeguranca> $ultimosEventos
  * @var mixed $sessoesAtivas
+ * @var int $diasHome
  * @var \App\Model\Entity\User $userLogado
  */
 ?>
@@ -29,7 +30,7 @@
                 <a class="link-secondary" href="<?=$this->Url->build(['controller' => 'Auditorias', 'action' => 'index'])?>"><?=__('Lista completa')?></a>
             </div>
         <?php else: ?>
-            <p><?=__('Nenhuma alteração registrada ainda.')?></p>
+            <p><?=__('Nenhuma alteração nos últimos {0} dias.', $diasHome)?></p>
         <?php endif; ?>
     </div>
     <div class="col-sm mb-3">
@@ -47,7 +48,7 @@
                 <a class="link-secondary" href="<?=$this->Url->build(['controller' => 'EventosSeguranca', 'action' => 'index'])?>"><?=__('Lista completa')?></a>
             </div>
         <?php else: ?>
-            <p><?=__('Nenhum evento de segurança registrado.')?></p>
+            <p><?=__('Nenhum evento de segurança nos últimos {0} dias.', $diasHome)?></p>
         <?php endif; ?>
     </div>
 </div>

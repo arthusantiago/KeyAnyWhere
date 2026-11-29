@@ -321,8 +321,8 @@ msgstr "Usuarios activos"
 msgid "Lista completa"
 msgstr "Lista completa"
 
-msgid "Nenhuma alteração registrada ainda."
-msgstr "Aún no hay cambios registrados."
+msgid "Nenhuma alteração nos últimos {0} dias."
+msgstr "Ningún cambio en los últimos {0} días."
 
 ##################### Configuracao inicial #####################
 
@@ -479,6 +479,9 @@ msgstr "Evento"
 
 msgid "Nenhum evento de segurança registrado."
 msgstr "Ningún evento de seguridad registrado."
+
+msgid "Nenhum evento de segurança nos últimos {0} dias."
+msgstr "Ningún evento de seguridad en los últimos {0} días."
 
 msgid "Nível"
 msgstr "Nivel"
