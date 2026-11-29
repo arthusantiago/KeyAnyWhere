@@ -324,7 +324,12 @@ let findUserPass = async function (event) {
 					const text = dadoRetornado.data;
 
 					if (!text) {
-						throw new Error('Dados não encontrados na resposta');
+						// A entrada não tem esse dado cadastrado (o servidor devolve uma string vazia).
+						const vazio = new Error(body.type == 'user'
+							? 'Esta entrada não tem usuário cadastrado.'
+							: 'Esta entrada não tem senha cadastrada.');
+						vazio.name = 'DadoNaoCadastrado';
+						throw vazio;
 					}
 
 					resolve(text);
@@ -334,7 +339,13 @@ let findUserPass = async function (event) {
 			});
 
 			const clipboardItem = new ClipboardItem({'text/plain': buscaDados});
-			await navigator.clipboard.write([clipboardItem]);
+			try {
+				await navigator.clipboard.write([clipboardItem]);
+			} catch (erroClipboard) {
+				// Quando a busca falha, o navegador troca o motivo por um DOMException genérico
+				// ("Data provided to an operation does not meet requirements"): usa o motivo real.
+				throw await buscaDados.then(() => erroClipboard, (motivo) => motivo);
+			}
 
 			let tooltip = new bootstrap.Tooltip(
 				button,
@@ -358,6 +369,10 @@ let findUserPass = async function (event) {
 			);
         }
     } catch (error) {
+		if (error.name === 'DadoNaoCadastrado') {
+			alert(error.message);
+			return;
+		}
 		console.error(error);
 		alert(
 			'Erro ao copiar para área de transferência.'

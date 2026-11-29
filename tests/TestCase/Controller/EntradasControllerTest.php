@@ -299,6 +299,29 @@ class EntradasControllerTest extends TestCase
     }
 
     /**
+     * Entrada sem usuário/senha cadastrado: clipboard responde 200 com `data` vazio (não um erro). O
+     * webroot/js/buscaConteudo.js trata a string vazia como "dado não cadastrado".
+     *
+     * @return void
+     */
+    public function testClipboardDeDadoNaoCadastradoRetornaStringVazia(): void
+    {
+        $entradas = $this->getTableLocator()->get('Entradas');
+        $entrada = $entradas->get(1);
+        $entrada->set(['username' => '', 'password' => '']);
+        $entradas->saveOrFail($entrada, ['auditoria_acao' => false]);
+
+        $this->loginAsUser();
+        foreach (['user', 'password'] as $tipo) {
+            $this->post('/entradas/clipboard', ['id' => 1, 'type' => $tipo]);
+
+            $this->assertResponseOk();
+            $body = json_decode($this->_getBodyAsString(), true);
+            $this->assertSame('', $body['data'], $tipo);
+        }
+    }
+
+    /**
      * busca não deve funcionar sem autenticação.
      *
      * @return void
