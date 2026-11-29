@@ -6,7 +6,7 @@ use Cake\Database\Driver\Postgres;
 use App\Log\ErrorLogger;
 use App\Log\JsonFormatter;
 use Cake\Log\Engine\FileLog;
-use Cake\Mailer\Transport\MailTransport;
+use Cake\Mailer\Transport\SmtpTransport;
 
 return [
     /*
@@ -18,7 +18,7 @@ return [
      * Development Mode:
      * true: Errors and warnings shown.
      */
-    'debug' => filter_var(env('DEBUG', false), FILTER_VALIDATE_BOOLEAN),
+    'debug' => false,
 
     /*
      * Configure basic information about the application.
@@ -111,7 +111,7 @@ return [
          */
         '_cake_translations_' => [
             'className' => FileEngine::class,
-            'prefix' => 'myapp_cake_core_',
+            'prefix' => 'kaw_cake_core_',
             'path' => CACHE . 'persistent' . DS,
             'serialize' => true,
             'duration' => '+1 years',
@@ -126,7 +126,7 @@ return [
          */
         '_cake_model_' => [
             'className' => FileEngine::class,
-            'prefix' => 'myapp_cake_model_',
+            'prefix' => 'kaw_cake_model_',
             'path' => CACHE . 'models' . DS,
             'serialize' => true,
             'duration' => '+1 years',
@@ -218,22 +218,14 @@ return [
      */
     'EmailTransport' => [
         'default' => [
-            'className' => MailTransport::class,
-            /*
-             * The keys host, port, timeout, username, password, client and tls
-             * are used in SMTP transports
-             */
-            'host' => 'localhost',
-            'port' => 25,
+            'className' => SmtpTransport::class,
+            'host' => env('EMAIL_TRANSPORT_DEFAULT_HOST'),
+            'port' => 465,
             'timeout' => 30,
-            /*
-             * It is recommended to set these options through your environment or app_local.php
-             */
             'username' => env('EMAIL_TRANSPORT_DEFAULT_USER'),
             'password' => env('EMAIL_TRANSPORT_DEFAULT_PASSWORD'),
             'client' => null,
             'tls' => false,
-            'url' => env('EMAIL_TRANSPORT_DEFAULT_URL', null),
         ],
     ],
 
@@ -307,7 +299,7 @@ return [
                  * - https://www.postgresql.org/docs/current/libpq-connect.html#LIBPQ-CONNECT-SSLMODE
                  * - https://book.cakephp.org/4/en/orm/database-basics.html#configuration
                  */
-                'sslmode' => env('DB_DEFAULT_SSLMODE', 'require'),
+                'sslmode' => 'require',
             ],
             'cacheMetadata' => true,
             'log' => false,
@@ -339,7 +331,7 @@ return [
             'className' => Connection::class,
             'driver' => Postgres::class,
             'persistent' => false,
-            'timezone' => 'UTC',
+            'timezone' => env('DB_TEST_TIMEZONE'),
             'host' => env('DB_TEST_HOST'),
             'port' => env('DB_TEST_PORT', 5432),
             'username' => env('DB_TEST_USER'),
@@ -358,7 +350,7 @@ return [
      * Configures logging options
      */
     'Log' => [
-        // Um arquivo por nível, em JSON (App\Log\JsonFormatter).
+        // Um arquivo por nível, em JSON (App\Log\JsonFormatter)
         // `scopes => null`: estes motores só recebem log sem escopo; o escopo `seguranca` tem o seu.
         'debug' => [
             'className' => FileLog::class,

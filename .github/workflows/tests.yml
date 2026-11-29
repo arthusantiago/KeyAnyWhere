@@ -62,10 +62,8 @@ jobs:
         sed -i "s/^export KEY_CRIPTOGRAFIC=.*/export KEY_CRIPTOGRAFIC=\"${KEY_CRIPTOGRAFIC}\"/" config/.env
         sed -i "s/^export DB_TEST_HOST=.*/export DB_TEST_HOST=\"127.0.0.1\"/" config/.env
 
-    - name: Create config/app.php and config/app_local.php
-      run: |
-        cp config/app.example.php config/app.php
-        cp config/app_local.example.php config/app_local.php
+    - name: Create config/app_local.php
+      run: cp config/app_local.example.php config/app_local.php
 
     - name: Run PHPUnit Tests
       run: vendor/bin/phpunit --configuration phpunit.xml.dist

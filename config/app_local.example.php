@@ -25,7 +25,7 @@ return [
      *   You should treat it as extremely sensitive data.
      */
     'Security' => [
-        'salt' => env('SECURITY_SALT', '__SALT__'),
+        'salt' => env('SECURITY_SALT'),
     ],
 
     /*
@@ -57,18 +57,19 @@ return [
             /*
              * You can use a DSN string to set the entire configuration
              */
-            'url' => env('DATABASE_URL', null),
+            'url' => env('DATABASE_URL'),
         ],
 
         /*
          * The test connection is used during the test suite.
          */
         'test' => [
-            'host' => env('DB_TEST_HOST', 'localhost'),
-            'port' => env('DB_TEST_PORT', 5432),
-            'username' => env('DB_TEST_USER', 'postgres'),
-            'password' => env('DB_TEST_PASSWORD', 'postgres'),
-            'database' => env('DB_TEST_NAME', 'kaw_test'),
+            'host' => env('DB_TEST_HOST'),
+            'port' => env('DB_TEST_PORT'),
+            'username' => env('DB_TEST_USER'),
+            'password' => env('DB_TEST_PASSWORD'),
+            'database' => env('DB_TEST_NAME'),
+            'timezone' => env('DB_TEST_TIMEZONE'),
             //'schema' => 'myapp',
         ],
     ],
@@ -82,12 +83,12 @@ return [
      */
     'EmailTransport' => [
         'default' => [
-            'host' => 'localhost',
-            'port' => 25,
-            'username' => null,
-            'password' => null,
+            'host' => env('EMAIL_TRANSPORT_DEFAULT_HOST'),
+            'port' => 465,
+            'username' => env('EMAIL_TRANSPORT_DEFAULT_USER'),
+            'password' => env('EMAIL_TRANSPORT_DEFAULT_PASSWORD'),
             'client' => null,
-            'url' => env('EMAIL_TRANSPORT_DEFAULT_URL', null),
+            'tls' => false,
         ],
     ],
 
@@ -95,4 +96,6 @@ return [
         /* Modificando o nome do cookie para permitir execução no Google Chrome, no localhost. */
         'cookie' => 'Secure-KAW',
     ],
+
+    'DebugKit' => [],
 ];
