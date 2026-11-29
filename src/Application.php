@@ -21,7 +21,7 @@ use App\Middleware\EmailLoginNormalizadoMiddleware;
 use App\Middleware\SecurityHeadersKawMiddleware;
 use App\Middleware\SessionsKawMiddleware;
 use App\Service\AutorizadorConfigInicialInterface;
-use App\Service\AutorizadorConfigInicialLivre;
+use App\Service\AutorizadorConfigInicialToken;
 use App\Service\VerificadorSenhaInseguraInterface;
 use App\Service\VerificadorSenhaInseguraTabela;
 use Authentication\AuthenticationService;
@@ -263,7 +263,7 @@ class Application extends BaseApplication implements AuthenticationServiceProvid
         // Implementações padrão; o services() de um plugin pode trocá-las
         // ($container->extend(Interface::class)->setConcrete(...)).
         $container->add(VerificadorSenhaInseguraInterface::class, VerificadorSenhaInseguraTabela::class);
-        $container->add(AutorizadorConfigInicialInterface::class, AutorizadorConfigInicialLivre::class);
+        $container->add(AutorizadorConfigInicialInterface::class, AutorizadorConfigInicialToken::class);
     }
 
     /**

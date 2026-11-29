@@ -71,9 +71,10 @@ class UsersController extends AppController
         $this->Authentication->addUnauthenticatedActions(self::ACTIONS_SEM_AUTENTICACAO);
         $this->FormProtection->setConfig('unlockedActions', ['geraQrCode2fa', 'finalizarSessao', 'delete']);
 
-        $caminho = $this->normalizaRecurso();
-
-        if (array_search($caminho[1], self::SOMENTE_ROOT_ACESSA) !== false) {
+        // A action roteada (`action` da rota), não o caminho da URL: o caminho preserva a caixa
+        // (`/Users/Edit`), mas o roteamento a normaliza e executa edit() do mesmo jeito. O CakePHP só
+        // executa a action cujo nome é idêntico a esse parâmetro (Controller::isAction()).
+        if (in_array($this->request->getParam('action'), self::SOMENTE_ROOT_ACESSA, true)) {
             $user = $this->Authentication->getResult()?->getData();
             // Sem usuário autenticado não há o que checar aqui: o AuthenticationComponent
             // barra a requisição no Controller.startup (logo após este beforeFilter).
@@ -298,7 +299,7 @@ class UsersController extends AppController
         if ($erros) {
             $this->Flash->error('', ['params' => ['mensagens' => $erros]]);
         } else {
-            if ($this->Users->Sessions->deleteAll(['id_secundario' => $idSession])) {
+            if ($this->Users->Sessions->deleteAll($this->condicaoSessaoFinalizavel($idSession))) {
                 $this->Flash->success('Sessão finalizada');
             } else {
                 $this->Flash->error('A sessão não foi localizada para exclusão');
@@ -306,6 +307,26 @@ class UsersController extends AppController
         }
 
         return $this->redirect($this->referer(['action' => 'minhaConta']));
+    }
+
+    /**
+     * Condição do deleteAll de finalizarSessao(): o root finaliza a sessão de qualquer usuário (tela de
+     * edição de usuário); os demais, só as próprias — senão quem soubesse o `id_secundario` da sessão
+     * de outra pessoa a derrubaria.
+     *
+     * @param string $idSecundario O `id_secundario` da sessão.
+     * @return array<string, mixed>
+     */
+    private function condicaoSessaoFinalizavel(string $idSecundario): array
+    {
+        $condicao = ['id_secundario' => $idSecundario];
+
+        $user = $this->Authentication->getResult()?->getData();
+        if (!$user instanceof User || !$user->root) {
+            $condicao['user_id'] = $user instanceof User ? $user->id : null;
+        }
+
+        return $condicao;
     }
 
     /**
@@ -475,7 +496,11 @@ class UsersController extends AppController
 
         return $this->response
             ->withStatus(403)
-            ->withStringBody(__('A configuração inicial não foi autorizada.'));
+            ->withType('text/plain')
+            ->withStringBody(__(
+                'A configuração inicial não foi autorizada. Abra /users/config-inicial?token=<token>, com o '
+                . 'token definido em CONFIG_INICIAL_TOKEN no servidor (mínimo de 32 caracteres).',
+            ));
     }
 
     /**

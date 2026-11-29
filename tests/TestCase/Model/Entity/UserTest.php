@@ -11,7 +11,7 @@ use PragmaRX\Google2FA\Google2FA;
 /**
  * App\Model\Entity\User Test Case
  *
- * Cobre o bypass de 2FA em ambiente de desenvolvimento (ver App\Application::isTheExecutionEnvironment()).
+ * Cobre o bypass de 2FA em desenvolvimento, que exige User::VARIAVEL_IGNORA_2FA ligada (ver User::valida2fa()).
  */
 class UserTest extends TestCase
 {
@@ -24,24 +24,72 @@ class UserTest extends TestCase
     {
         // Restaura o valor usado pelo restante da suíte (config/.env local define DEBUG=true).
         Configure::write('debug', true);
+        self::variavelIgnora2fa(null);
 
         parent::tearDown();
     }
 
     /**
-     * Em ambiente de desenvolvimento, valida2fa() deve aceitar qualquer código,
-     * mesmo um claramente inválido — não deve chegar a chamar o Google2FA de verdade.
+     * Liga (ou desliga, com nulo) a variável que desativa a verificação do 2FA em desenvolvimento.
+     *
+     * @param string|null $valor
+     * @return void
+     */
+    private static function variavelIgnora2fa(?string $valor): void
+    {
+        unset($_SERVER[User::VARIAVEL_IGNORA_2FA], $_ENV[User::VARIAVEL_IGNORA_2FA]);
+        putenv($valor === null ? User::VARIAVEL_IGNORA_2FA : User::VARIAVEL_IGNORA_2FA . '=' . $valor);
+    }
+
+    /**
+     * Em desenvolvimento, com a variável ligada explicitamente, valida2fa() aceita qualquer código.
      *
      * @return void
      */
-    public function testValida2faAceitaQualquerCodigoEmDesenvolvimento(): void
+    public function testValida2faAceitaQualquerCodigoEmDesenvolvimentoComAVariavelLigada(): void
+    {
+        Configure::write('debug', true);
+        self::variavelIgnora2fa('true');
+
+        $user = new User();
+        $user->tfa_secret = (new Google2FA())->generateSecretKey();
+
+        $this->assertTrue($user->valida2fa('000000'));
+    }
+
+    /**
+     * REGRESSÃO DE SEGURANÇA: o ambiente de desenvolvimento sozinho (debug ligado + config/.env, o que
+     * uma instalação copiada dos exemplos também tem) não desliga o 2FA.
+     *
+     * @return void
+     */
+    public function testValida2faRejeitaCodigoIncorretoEmDesenvolvimentoSemAVariavel(): void
     {
         Configure::write('debug', true);
 
         $user = new User();
         $user->tfa_secret = (new Google2FA())->generateSecretKey();
 
-        $this->assertTrue($user->valida2fa('000000'));
+        foreach ([null, '', 'false', '0'] as $valor) {
+            self::variavelIgnora2fa($valor);
+            $this->assertFalse($user->valida2fa('000000'), 'Variável: ' . var_export($valor, true));
+        }
+    }
+
+    /**
+     * Fora de desenvolvimento, a variável ligada não desliga o 2FA.
+     *
+     * @return void
+     */
+    public function testValida2faIgnoraAVariavelForaDeDesenvolvimento(): void
+    {
+        Configure::write('debug', false);
+        self::variavelIgnora2fa('true');
+
+        $user = new User();
+        $user->tfa_secret = (new Google2FA())->generateSecretKey();
+
+        $this->assertFalse($user->valida2fa('000000'));
     }
 
     /**
