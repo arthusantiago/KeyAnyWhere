@@ -486,5 +486,5 @@ msgstr "Nivel"
 msgid "IP"
 msgstr "IP"
 
-msgid "A configuração inicial não foi autorizada."
-msgstr "La configuración inicial no fue autorizada."
+msgid "A configuração inicial não foi autorizada. Abra /users/config-inicial?token=<token>, com o token definido em CONFIG_INICIAL_TOKEN no servidor (mínimo de 32 caracteres)."
+msgstr "La configuración inicial no fue autorizada. Abra /users/config-inicial?token=<token>, con el token definido en CONFIG_INICIAL_TOKEN en el servidor (mínimo de 32 caracteres)."
