@@ -1,31 +1,52 @@
-function getUppercase() {
-    let upperLetters = "ABCDEFGHIJKLMNOPQRSTUVWXYZ";
-    return upperLetters[Math.floor(Math.random() * upperLetters.length)];
+/*
+ * Gerador de senha. Usa crypto.getRandomValues() (gerador criptograficamente seguro do navegador),
+ * nunca Math.random(), que é previsível e não serve para senha.
+ */
+const CLASSES_CARACTERES = [
+    "ABCDEFGHIJKLMNOPQRSTUVWXYZ",
+    "abcdefghijklmnopqrstuvwxyz",
+    "0123456789",
+    "!@#$%^&*()_+=-.,/~][{}:",
+];
+const ALFABETO = CLASSES_CARACTERES.join("");
+
+/**
+ * Inteiro aleatório e uniforme em [0, limite).
+ *
+ * Descarta os sorteios acima do maior múltiplo de `limite` (amostragem por rejeição): o resto da
+ * divisão de um número de 32 bits favoreceria os primeiros valores.
+ *
+ * @param {number} limite Quantidade de valores possíveis (> 0).
+ * @return {number}
+ */
+function inteiroAleatorio(limite) {
+    const teto = Math.floor(0x100000000 / limite) * limite;
+    const sorteio = new Uint32Array(1);
+    do {
+        crypto.getRandomValues(sorteio);
+    } while (sorteio[0] >= teto);
+
+    return sorteio[0] % limite;
 }
 
-function getLowercase() {
-    let lowerLetters = "abcdefghijklmnopqrstuvwxyz";
-    return lowerLetters[Math.floor(Math.random() * lowerLetters.length)];
-}
+/**
+ * Senha com `tamanho` caracteres sorteados de forma uniforme no alfabeto inteiro, com pelo menos um
+ * caractere de cada classe (maiúscula, minúscula, dígito e símbolo). Uma senha sem alguma classe é
+ * descartada e sorteada de novo, o que mantém a distribuição uniforme entre as senhas válidas.
+ *
+ * @param {number} tamanho Quantidade de caracteres (>= 4).
+ * @return {string}
+ */
+function geraSenha(tamanho) {
+    let senha;
+    do {
+        senha = "";
+        for (let i = 0; i < tamanho; i++) {
+            senha += ALFABETO[inteiroAleatorio(ALFABETO.length)];
+        }
+    } while (!CLASSES_CARACTERES.every((classe) => [...senha].some((c) => classe.includes(c))));
 
-function getNumber() {
-    let numbers = "0123456789";
-    return numbers[Math.floor(Math.random() * numbers.length)];
-}
-
-function getSymbol() {
-    let symbols = "!@#$%^&*()_+=-.,/~][{}:";
-    return symbols[Math.floor(Math.random() * symbols.length)];
-}
-
-function generateX() {
-    let xs = [];
-    xs.push(getUppercase());
-    xs.push(getLowercase());
-    xs.push(getNumber());
-    xs.push(getSymbol());
-    if (xs.length === 0) return "";
-    return xs[Math.floor(Math.random() * xs.length)];
+    return senha;
 }
 
 /**
@@ -35,14 +56,9 @@ function generateX() {
  * @return	void
  */
 function generatePassword(event) {
-    let len = document.getElementById('tamanho').value;
-    let password = "";
+    const tamanho = parseInt(document.getElementById('tamanho').value, 10);
 
-    for (let i = 0; i < len; i++) {
-        password += generateX();
-    }
-
-    document.getElementById('senhaGerada').value = password;
+    document.getElementById('senhaGerada').value = geraSenha(tamanho);
 }
 /* Aplicando o manipulador de evento nos elementos HTML*/
 document

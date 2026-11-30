@@ -16,6 +16,7 @@ declare(strict_types=1);
  */
 namespace App;
 
+use App\Console\MigrateSemDumpCommand;
 use App\Middleware\CsrfProtectionKawMiddleware;
 use App\Middleware\EmailLoginNormalizadoMiddleware;
 use App\Middleware\SecurityHeadersKawMiddleware;
@@ -28,6 +29,7 @@ use Authentication\AuthenticationService;
 use Authentication\AuthenticationServiceInterface;
 use Authentication\AuthenticationServiceProviderInterface;
 use Authentication\Middleware\AuthenticationMiddleware;
+use Cake\Console\CommandCollection;
 use Cake\Core\Configure;
 use Cake\Core\ContainerInterface;
 use Cake\Datasource\FactoryLocator;
@@ -285,6 +287,27 @@ class Application extends BaseApplication implements AuthenticationServiceProvid
         $this->addPlugin('Migrations');
 
         // Load more plugins here
+    }
+
+    /**
+     * Comandos dos plugins; fora do desenvolvimento, o `migrations migrate` não grava o dump do schema.
+     *
+     * O dump (`config/Migrations/schema-dump-*.lock`) só serve ao `bake migration_diff`, e em produção a
+     * pasta do código é somente leitura para quem roda a CLI: o comando aplicava as migrations e terminava
+     * com erro. Roda depois do `console()` da aplicação, por isso a troca é feita aqui.
+     *
+     * @param \Cake\Console\CommandCollection $commands Comandos registrados até aqui.
+     * @return \Cake\Console\CommandCollection
+     */
+    public function pluginConsole(CommandCollection $commands): CommandCollection
+    {
+        $commands = parent::pluginConsole($commands);
+
+        if (!self::isTheExecutionEnvironment(self::DESENVOLVIMENTO) && $commands->has('migrations migrate')) {
+            $commands->add('migrations migrate', MigrateSemDumpCommand::class);
+        }
+
+        return $commands;
     }
 
     /**
