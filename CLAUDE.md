@@ -14,7 +14,7 @@ PHP 8.4+ (`composer.json` requires `>=8.4`; CI runs 8.4). Same minimum as the pa
 
 **`composer.json`/`composer.lock` are shared with the paid edition, so keep them identical there.** The paid edition receives this repo by `git merge`; it may differ only in `autoload`/`autoload-dev`/`scripts` (which don't enter the lock's `content-hash`), so dependency bumps here merge without conflict. That's why `firebase/php-jwt` is in `require` although the core doesn't use it: the paid edition's plugin needs it, and putting it here keeps the lock identical. Don't remove it as unused, and don't add private (non-Packagist) packages or `repositories`.
 
-Database: PostgreSQL only (no SQLite/MySQL support — the `default` and `test` datasources are hardcoded to `Cake\Database\Driver\Postgres`, and migrations use Postgres-specific SQL like `uuid_generate_v4()`).
+Database: PostgreSQL only (no SQLite/MySQL support — the `default` and `test` datasources are hardcoded to `Cake\Database\Driver\Postgres`, and migrations use Postgres-specific SQL like `uuid_generate_v4()`). The `default` connection requires TLS (`'ssl' => true, 'ssl_mode' => 'require'` at the root of the datasource: the Postgres driver ignores an `sslmode` inside `flags`, which is where it was until 2.4.0); an installation whose PostgreSQL has no SSL sets `ssl_mode` in `config/app_local.php`. The `test` connection doesn't, because CI's `postgres:18` container has no SSL.
 
 ```bash
 composer install                    # install dependencies

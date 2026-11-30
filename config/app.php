@@ -299,14 +299,21 @@ return [
              * then you MUST use the `flags` config to set your charset encoding.
              * For e.g. `'flags' => [\PDO::MYSQL_ATTR_INIT_COMMAND => 'SET NAMES utf8mb4']`
              */
-            'flags' => [
-                /* Ativa a conexão criptografada com o banco de dados
-                 * Documentação auxiliar:
-                 * - https://www.postgresql.org/docs/current/libpq-connect.html#LIBPQ-CONNECT-SSLMODE
-                 * - https://book.cakephp.org/4/en/orm/database-basics.html#configuration
-                 */
-                'sslmode' => 'require',
-            ],
+            'flags' => [],
+            /*
+             * Conexão criptografada (TLS) com o banco de dados. O driver Postgres do CakePHP leva o
+             * `ssl_mode` para o DSN do libpq só com `ssl` ligado; dentro de `flags` (como era até a 2.4.0)
+             * o valor era ignorado e valia o padrão do libpq (`prefer`: sem SSL no servidor, a conexão
+             * seguia sem criptografia, sem erro).
+             *
+             * `require` cifra a conexão e recusa um servidor sem SSL; não confere o certificado. Para
+             * conferir, use `verify-full` com `ssl_ca`. Para um PostgreSQL sem SSL na mesma máquina,
+             * mude no config/app_local.php: 'Datasources' => ['default' => ['ssl_mode' => 'prefer']].
+             *
+             * - https://www.postgresql.org/docs/current/libpq-connect.html#LIBPQ-CONNECT-SSLMODE
+             */
+            'ssl' => true,
+            'ssl_mode' => 'require',
             'cacheMetadata' => true,
             'log' => false,
 
