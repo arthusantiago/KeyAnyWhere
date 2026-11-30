@@ -20,6 +20,7 @@ use App\Model\Table\AuditoriasTable;
 use App\Model\Table\EventosSegurancaTable;
 use App\Model\Table\SessionsTable;
 use Cake\Core\Configure;
+use Cake\I18n\DateTime;
 
 /**
  * Static content controller
@@ -31,23 +32,42 @@ use Cake\Core\Configure;
 class PagesController extends AppController
 {
     /**
+     * Quantos registros de cada bloco ("Últimas alterações" e "Eventos de segurança") a home mostra.
+     */
+    public const HOME_QUANTIDADE = 7;
+
+    /**
+     * Janela, em dias, dos registros mostrados na home: mais antigos só nas telas de lista completa.
+     */
+    public const HOME_DIAS = 7;
+
+    /**
      * Home page.
      *
      * @return void
      */
     public function home()
     {
+        // `created` é gravado no fuso do app (TimestampBehavior), o mesmo do DateTime::now().
+        $desde = DateTime::now()->subDays(self::HOME_DIAS);
+
         // Últimas alterações da trilha de auditoria, para todos os usuários.
         $ultimasAlteracoes = $this->fetchTable(AuditoriasTable::class)
             ->find()
             ->contain(['Users'])
+            ->where(['Auditorias.created >=' => $desde])
             ->orderByDesc('Auditorias.created')
             ->orderByDesc('Auditorias.id')
-            ->limit(10)
+            ->limit(self::HOME_QUANTIDADE)
             ->all();
 
         // Últimos eventos de segurança, de todos os usuários.
-        $ultimosEventos = $this->fetchTable(EventosSegurancaTable::class)->find('recentes')->limit(5)->all();
+        $ultimosEventos = $this->fetchTable(EventosSegurancaTable::class)
+            ->find('recentes')
+            ->where(['EventosSeguranca.created >=' => $desde])
+            ->limit(self::HOME_QUANTIDADE)
+            ->all();
+        $diasHome = self::HOME_DIAS;
 
         $sessoes = (new SessionsTable())
             ->find('all')
@@ -63,6 +83,6 @@ class PagesController extends AppController
             }
         }
 
-        $this->set(compact('ultimasAlteracoes', 'ultimosEventos', 'sessoesAtivas'));
+        $this->set(compact('ultimasAlteracoes', 'ultimosEventos', 'sessoesAtivas', 'diasHome'));
     }
 }

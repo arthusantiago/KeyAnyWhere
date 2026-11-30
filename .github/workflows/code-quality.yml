@@ -71,10 +71,12 @@ jobs:
       - name: Install Dependencies
         run: composer install --prefer-dist --no-interaction
 
-      - name: Create .env and config/app.php for PHPStan bootstrap
+      - name: Create .env for PHPStan bootstrap
         run: |
           cp config/.env.example config/.env
-          cp config/app.example.php config/app.php
+          SECURITY_SALT=$(php -r "echo bin2hex(random_bytes(32));")
+          sed -i "s/^export SECURITY_SALT=.*/export SECURITY_SALT=\"${SECURITY_SALT}\"/" config/.env
+          sed -i "s/^export DB_TEST_PASSWORD=.*/export DB_TEST_PASSWORD=\"postgres\"/" config/.env
 
       - name: Run PHPStan
         run: composer stan
@@ -128,12 +130,14 @@ jobs:
       - name: Install Dependencies
         run: composer install --prefer-dist --no-interaction
 
-      - name: Create .env and config/app.php
+      - name: Create .env and config/app_local.php
         run: |
           cp config/.env.example config/.env
+          SECURITY_SALT=$(php -r "echo bin2hex(random_bytes(32));")
+          sed -i "s/^export SECURITY_SALT=.*/export SECURITY_SALT=\"${SECURITY_SALT}\"/" config/.env
+          sed -i "s/^export DB_TEST_PASSWORD=.*/export DB_TEST_PASSWORD=\"postgres\"/" config/.env
           KEY_CRIPTOGRAFIC=$(php -r "echo sodium_bin2hex(sodium_crypto_secretbox_keygen());")
           sed -i "s/^export KEY_CRIPTOGRAFIC=.*/export KEY_CRIPTOGRAFIC=\"${KEY_CRIPTOGRAFIC}\"/" config/.env
-          cp config/app.example.php config/app.php
           cp config/app_local.example.php config/app_local.php
 
       # Roda a suíte uma vez, com a cobertura (test:cobertura), e o Infection reaproveita essa

@@ -3,7 +3,7 @@
 #
 # Sentido permitido: Controller/Console/Middleware → Table → Entity. A camada de baixo não conhece
 # a de cima: uma Entity que busca dados numa Table, ou uma Table que chama um Controller, é
-# violação. O Nucleo (criptografia, idioma/fuso, logs) não depende das camadas da aplicação e
+# violação. O Nucleo (configuração, criptografia, idioma/fuso, logs) não depende das camadas da aplicação e
 # todas podem usá-lo.
 #
 # Plugins locais (plugins/) podem depender do core, mas o core não depende deles.
@@ -68,7 +68,7 @@ deptrac:
     - name: Nucleo
       collectors:
         - type: classLike
-          value: '^App\\(Criptografia|I18n|Log)\\(?!Engine\\).*'
+          value: '^App\\(Configuracao|Criptografia|I18n|Log)\\(?!Engine\\).*'
     # Engines de log que gravam no banco (ex.: eventos de segurança): usam as Tables.
     - name: LogBanco
       collectors:

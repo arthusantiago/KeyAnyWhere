@@ -55,14 +55,15 @@ jobs:
     - name: Create .env file
       run: |
         cp config/.env.example config/.env
+        SECURITY_SALT=$(php -r "echo bin2hex(random_bytes(32));")
+        sed -i "s/^export SECURITY_SALT=.*/export SECURITY_SALT=\"${SECURITY_SALT}\"/" config/.env
+        sed -i "s/^export DB_TEST_PASSWORD=.*/export DB_TEST_PASSWORD=\"postgres\"/" config/.env
         KEY_CRIPTOGRAFIC=$(php -r "echo sodium_bin2hex(sodium_crypto_secretbox_keygen());")
         sed -i "s/^export KEY_CRIPTOGRAFIC=.*/export KEY_CRIPTOGRAFIC=\"${KEY_CRIPTOGRAFIC}\"/" config/.env
         sed -i "s/^export DB_TEST_HOST=.*/export DB_TEST_HOST=\"127.0.0.1\"/" config/.env
 
-    - name: Create config/app.php and config/app_local.php
-      run: |
-        cp config/app.example.php config/app.php
-        cp config/app_local.example.php config/app_local.php
+    - name: Create config/app_local.php
+      run: cp config/app_local.example.php config/app_local.php
 
     - name: Run PHPUnit Tests
       run: vendor/bin/phpunit --configuration phpunit.xml.dist

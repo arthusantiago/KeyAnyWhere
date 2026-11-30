@@ -11,6 +11,7 @@ use App\Model\Entity\User;
 use App\Model\Table\AuditoriasTable;
 use App\Model\Table\UsersTable;
 use App\Service\AutorizadorConfigInicialInterface;
+use App\Service\AutorizadorConfigInicialToken;
 use App\Test\TestCase\Log\CapturaLogSegurancaTrait;
 use ArrayObject;
 use Cake\Core\Configure;
@@ -22,6 +23,8 @@ use Cake\Http\ServerRequest;
 use Cake\TestSuite\IntegrationTestTrait;
 use Cake\TestSuite\TestCase;
 use Cake\Utility\Security;
+use PHPUnit\Framework\Attributes\After;
+use PHPUnit\Framework\Attributes\Before;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PragmaRX\Google2FA\Google2FA;
 
@@ -49,6 +52,40 @@ class UsersControllerTest extends TestCase
         'app.Entradas',
         'app.Auditorias',
     ];
+
+    /**
+     * Token de configuração inicial dos testes (ConfigInicial.token), no lugar do CONFIG_INICIAL_TOKEN
+     * do config/.env local.
+     */
+    private const TOKEN_CONFIG_INICIAL = 'token-de-teste-da-configuracao-inicial-0123456789';
+
+    /**
+     * @return void
+     */
+    #[Before]
+    public function configurarTokenConfigInicial(): void
+    {
+        Configure::write('ConfigInicial.token', self::TOKEN_CONFIG_INICIAL);
+    }
+
+    /**
+     * @return void
+     */
+    #[After]
+    public function removerTokenConfigInicial(): void
+    {
+        Configure::delete('ConfigInicial');
+    }
+
+    /**
+     * Sessão de quem já abriu a configuração inicial com o token (AutorizadorConfigInicialToken).
+     *
+     * @return void
+     */
+    private function liberarConfigInicial(): void
+    {
+        $this->session([AutorizadorConfigInicialToken::SESSAO => hash('sha256', self::TOKEN_CONFIG_INICIAL)]);
+    }
 
     /**
      * Gera um valor aleatório para uso como senha nos testes (não é um segredo real,
@@ -374,6 +411,61 @@ class UsersControllerTest extends TestCase
         $this->get('/users');
 
         $this->assertRedirect(['controller' => 'Pages', 'action' => 'home']);
+    }
+
+    /**
+     * Caminhos das actions somente root com outra caixa: o roteamento leva todos para a action em
+     * minúsculas, então a checagem de root não pode depender da caixa do caminho.
+     *
+     * @return array<string, array{string}>
+     */
+    public static function caminhosSomenteRootComOutraCaixa(): array
+    {
+        return [
+            'Index' => ['/Users/Index'],
+            'Add' => ['/Users/Add'],
+            'Edit' => ['/Users/Edit/1'],
+            'controller em minúsculas' => ['/users/Edit/1'],
+        ];
+    }
+
+    /**
+     * REGRESSÃO DE SEGURANÇA: um não-root não passa pela checagem de root trocando a caixa da action.
+     *
+     * @param string $caminho
+     * @return void
+     */
+    #[DataProvider('caminhosSomenteRootComOutraCaixa')]
+    public function testActionSomenteRootComOutraCaixaBloqueadaParaNaoRoot(string $caminho): void
+    {
+        $this->loginAsNonRootUser();
+        $this->get($caminho);
+
+        $this->assertRedirect(['controller' => 'Pages', 'action' => 'home']);
+        $this->assertSame('warning', $this->logSeguranca(Seguranca::ACESSO_SOMENTE_ROOT)['nivel']);
+    }
+
+    /**
+     * REGRESSÃO DE SEGURANÇA: um não-root não troca a senha do root por `/Users/Edit/<id>` nem exclui
+     * usuários por `/Users/Delete`.
+     *
+     * @return void
+     */
+    public function testNaoRootNaoAlteraNemExcluiUsuarioComActionEmOutraCaixa(): void
+    {
+        $users = $this->fetchTable(UsersTable::class);
+        $hashAntes = $users->get(1)->password;
+
+        $this->loginAsNonRootUser();
+        $this->enableSecurityToken();
+        $this->post('/Users/Edit/1', ['password' => self::gerarSenhaDeTeste()]);
+        $this->assertRedirect(['controller' => 'Pages', 'action' => 'home']);
+        $this->assertSame($hashAntes, $users->get(1)->password);
+
+        $this->enableSecurityToken();
+        $this->post('/Users/Delete', ['id' => 1]);
+        $this->assertRedirect(['controller' => 'Pages', 'action' => 'home']);
+        $this->assertTrue($users->exists(['id' => 1]));
     }
 
     /**
@@ -822,6 +914,77 @@ class UsersControllerTest extends TestCase
     }
 
     /**
+     * Insere uma sessão de outro dispositivo do usuário e devolve o seu `id_secundario`.
+     *
+     * @param string $id
+     * @param int $userId
+     * @return string
+     */
+    private function inserirSessao(string $id, int $userId): string
+    {
+        $connection = $this->conexaoDeTeste();
+        $connection->execute(
+            'INSERT INTO sessions (id, user_id, created, modified) VALUES (:id, :user_id, NOW(), NOW())',
+            ['id' => $id, 'user_id' => $userId],
+        );
+
+        return $connection->execute(
+            'SELECT id_secundario FROM sessions WHERE id = :id',
+            ['id' => $id],
+        )->fetch('assoc')['id_secundario'];
+    }
+
+    /**
+     * REGRESSÃO DE SEGURANÇA (IDOR): quem não é root não finaliza a sessão de outro usuário, mesmo
+     * sabendo o `id_secundario` dela.
+     *
+     * @return void
+     */
+    public function testFinalizarSessaoDeOutroUsuarioNaoRemoveASessao(): void
+    {
+        $this->loginAsNonRootUser();
+        $idSecundario = $this->inserirSessao('sessao-do-root', 1);
+
+        $this->post('/users/finalizar-sessao', ['id' => $idSecundario]);
+
+        $this->assertResponseSuccess();
+        $this->assertFlashMessage('A sessão não foi localizada para exclusão');
+        $this->assertTrue($this->getTableLocator()->get('Sessions')->exists(['id' => 'sessao-do-root']));
+    }
+
+    /**
+     * Quem não é root continua finalizando as próprias sessões.
+     *
+     * @return void
+     */
+    public function testFinalizarSessaoPropriaComoNaoRootRemoveASessao(): void
+    {
+        $this->loginAsNonRootUser();
+        $idSecundario = $this->inserirSessao('outra-sessao-do-usuario-comum', 2);
+
+        $this->post('/users/finalizar-sessao', ['id' => $idSecundario]);
+
+        $this->assertFalse($this->getTableLocator()->get('Sessions')->exists(['id' => 'outra-sessao-do-usuario-comum']));
+    }
+
+    /**
+     * O root finaliza a sessão de outro usuário (tela de edição de usuário).
+     *
+     * @return void
+     */
+    public function testFinalizarSessaoDeOutroUsuarioComoRootRemoveASessao(): void
+    {
+        $this->loginAsNonRootUser();
+        $idSecundario = $this->inserirSessao('sessao-do-usuario-comum', 2);
+        $this->_session = [];
+        $this->loginAsUser();
+
+        $this->post('/users/finalizar-sessao', ['id' => $idSecundario]);
+
+        $this->assertFalse($this->getTableLocator()->get('Sessions')->exists(['id' => 'sessao-do-usuario-comum']));
+    }
+
+    /**
      * geraQrCode2fa não deve funcionar sem autenticação.
      *
      * @return void
@@ -959,6 +1122,7 @@ class UsersControllerTest extends TestCase
      */
     public function testConfigInicialSemUsuariosExibeFormulario(): void
     {
+        $this->liberarConfigInicial();
         $this->getTableLocator()->get('Users')->deleteAll([]);
 
         $this->get('/users/config-inicial');
@@ -977,6 +1141,7 @@ class UsersControllerTest extends TestCase
      */
     public function testConfigInicialPostCriaPrimeiroUsuarioRoot(): void
     {
+        $this->liberarConfigInicial();
         $this->getTableLocator()->get('Users')->deleteAll([]);
 
         $this->enableSecurityToken();
@@ -1001,6 +1166,7 @@ class UsersControllerTest extends TestCase
      */
     public function testConfigInicialPostAuditaCriacaoSemUsuarioAutenticado(): void
     {
+        $this->liberarConfigInicial();
         $this->getTableLocator()->get('Users')->deleteAll([]);
 
         $this->enableSecurityToken();
@@ -1029,6 +1195,7 @@ class UsersControllerTest extends TestCase
      */
     public function testConfigInicialComCookieCsrfDeOutroSaltRenovaCookieECriaUsuario(): void
     {
+        $this->liberarConfigInicial();
         $this->getTableLocator()->get('Users')->deleteAll([]);
         $nomeCookie = Application::nomeCookieCsrf();
         $cookieAntigo = $this->tokenCsrfAssinadoComOutroSalt();
@@ -1061,6 +1228,7 @@ class UsersControllerTest extends TestCase
      */
     public function testConfigInicialPostComCookieCsrfDeOutroSaltEhRejeitado(): void
     {
+        $this->liberarConfigInicial();
         $this->getTableLocator()->get('Users')->deleteAll([]);
 
         $this->cookie(Application::nomeCookieCsrf(), $this->tokenCsrfAssinadoComOutroSalt());
@@ -1093,6 +1261,124 @@ class UsersControllerTest extends TestCase
     }
 
     /**
+     * REGRESSÃO DE SEGURANÇA: numa instalação sem usuários, um visitante sem o token (ou com um token
+     * errado) não abre a configuração inicial nem cria o usuário root.
+     *
+     * @return void
+     */
+    public function testConfigInicialSemTokenNaoCriaUsuarioRoot(): void
+    {
+        $users = $this->getTableLocator()->get('Users');
+        $users->deleteAll([]);
+        $inicio = $this->ouvirEvento(UsersController::EVENTO_CONFIG_INICIAL_INICIO);
+
+        $this->get('/users/config-inicial');
+        $this->assertResponseCode(403);
+        $this->assertResponseContains('CONFIG_INICIAL_TOKEN');
+
+        $this->get('/users/config-inicial?token=token-errado-da-configuracao-inicial-0123456789');
+        $this->assertResponseCode(403);
+
+        $this->enableSecurityToken();
+        $this->post('/users/config-inicial', [
+            'username' => 'invasor',
+            'email' => 'invasor@example.com',
+            'password' => self::gerarSenhaDeTeste(),
+        ]);
+        $this->assertResponseCode(403);
+
+        $this->assertSame(0, $users->find()->count());
+        $this->assertCount(0, $inicio);
+    }
+
+    /**
+     * Sem token configurado (ou com um curto demais), a configuração inicial é sempre recusada — nem um
+     * `?token=` vazio ou igual ao token curto a libera.
+     *
+     * @return void
+     */
+    public function testConfigInicialSemTokenConfiguradoEhRecusada(): void
+    {
+        $this->getTableLocator()->get('Users')->deleteAll([]);
+
+        Configure::write('ConfigInicial.token', '');
+        $this->get('/users/config-inicial?token=');
+        $this->assertResponseCode(403);
+
+        Configure::write('ConfigInicial.token', 'curto');
+        $this->get('/users/config-inicial?token=curto');
+        $this->assertResponseCode(403);
+    }
+
+    /**
+     * Com o token na URL, o operador abre a primeira etapa, cria o root e segue para o 2FA na mesma
+     * sessão, sem repetir o token.
+     *
+     * @return void
+     */
+    public function testConfigInicialComTokenNaUrlLiberaAsDuasEtapas(): void
+    {
+        $users = $this->getTableLocator()->get('Users');
+        $users->deleteAll([]);
+
+        $this->get('/users/config-inicial?token=' . self::TOKEN_CONFIG_INICIAL);
+        $this->assertResponseOk();
+        $this->assertSame(
+            hash('sha256', self::TOKEN_CONFIG_INICIAL),
+            $_SESSION['Kaw']['ConfigInicial']['tokenHash'] ?? null,
+        );
+
+        $this->reutilizarSessaoDoUltimoRequest();
+        $this->enableSecurityToken();
+        $this->post('/users/config-inicial', [
+            'username' => 'primeiro_root',
+            'email' => 'primeiro_root@example.com',
+            'password' => self::gerarSenhaDeTeste(),
+        ]);
+        $this->assertRedirect(['controller' => 'Users', 'action' => 'configInicialTfa']);
+        $this->assertTrue($users->find()->where(['username' => 'primeiro_root'])->firstOrFail()->get('root'));
+
+        $this->reutilizarSessaoDoUltimoRequest();
+        $this->get('/users/config-inicial-tfa');
+        $this->assertResponseOk();
+    }
+
+    /**
+     * REGRESSÃO DE SEGURANÇA: com o primeiro usuário criado mas sem 2FA, um visitante sem o token não
+     * lê nem regenera o segredo TOTP dele, nem ativa o 2FA.
+     *
+     * @return void
+     */
+    public function testConfigInicialTfaSemTokenNaoExpoeNemAlteraOSegredo(): void
+    {
+        $users = $this->fetchTable(UsersTable::class);
+        $users->deleteAll([]);
+        $user = $users->newEntity([
+            'username' => 'usuario_bootstrap',
+            'email' => 'usuario_bootstrap@example.com',
+            'password' => self::gerarSenhaDeTeste(),
+        ]);
+        $user->root = true;
+        $user->tfa_secret = $user->geraSecret2FA();
+        $users->saveOrFail($user);
+        $secretOriginal = $users->get($user->id)->descripSecret2FA();
+        $segundoFator = $this->ouvirEvento(UsersController::EVENTO_CONFIG_INICIAL_SEGUNDO_FATOR);
+
+        $this->get('/users/config-inicial-tfa');
+        $this->assertResponseCode(403);
+        $this->assertResponseNotContains(trim(chunk_split($secretOriginal, 4, ' ')));
+
+        $this->enableSecurityToken();
+        $this->post('/users/config-inicial-tfa', ['tfa' => '1']);
+        $this->assertResponseCode(403);
+
+        $recarregado = $users->get($user->id);
+        $this->assertSame($secretOriginal, $recarregado->descripSecret2FA());
+        $this->assertFalse($recarregado->tfa_ativo);
+        $this->assertCount(0, $segundoFator);
+    }
+
+    /**
      * Com o sistema já configurado, configInicial redireciona para o login. O destino já saía
      * certo antes do `return` (o Controller::redirect() mantém o primeiro Location), mas o
      * resto da action rodava; este teste segura o destino se a ordem do código mudar.
@@ -1114,6 +1400,7 @@ class UsersControllerTest extends TestCase
      */
     public function testConfigInicialTfaExibeQrCodeParaUsuarioSemTfaAtivo(): void
     {
+        $this->liberarConfigInicial();
         $users = $this->getTableLocator()->get('Users');
         $users->deleteAll([]);
         $user = $users->save($users->newEntity([
@@ -1144,6 +1431,7 @@ class UsersControllerTest extends TestCase
      */
     public function testConfigInicialTfaPostAtivaTfaERedirecionaParaLogin(): void
     {
+        $this->liberarConfigInicial();
         $users = $this->getTableLocator()->get('Users');
         $users->deleteAll([]);
         $user = $users->save($users->newEntity([
@@ -1169,6 +1457,7 @@ class UsersControllerTest extends TestCase
      */
     public function testConfigInicialTfaPostSoAtivaOUsuarioDaEtapaComTfaUm(): void
     {
+        $this->liberarConfigInicial();
         $users = $this->fetchTable(UsersTable::class);
         $users->deleteAll([]);
         $primeiro = $users->saveOrFail($users->newEntity([
@@ -1335,6 +1624,7 @@ class UsersControllerTest extends TestCase
      */
     public function testConfigInicialDisparaEventosDasEtapas(): void
     {
+        $this->liberarConfigInicial();
         $inicio = $this->ouvirEvento(UsersController::EVENTO_CONFIG_INICIAL_INICIO);
         $segundoFator = $this->ouvirEvento(UsersController::EVENTO_CONFIG_INICIAL_SEGUNDO_FATOR);
 
@@ -1362,6 +1652,19 @@ class UsersControllerTest extends TestCase
         $evento = $segundoFator[0];
         $this->assertInstanceOf(EventInterface::class, $evento);
         $this->assertSame($criado->get('id'), $evento->getData('user')->id);
+    }
+
+    /**
+     * O login (e todo o sistema) fica fora dos buscadores: `X-Robots-Tag` do SecurityHeadersKawMiddleware.
+     *
+     * @return void
+     */
+    public function testLoginForaDosBuscadores(): void
+    {
+        $this->get('/users/login');
+
+        $this->assertResponseOk();
+        $this->assertHeader('X-Robots-Tag', 'noindex, nofollow');
     }
 
     /**

@@ -289,6 +289,39 @@ document
 		currentValue.addEventListener("change", estaComprometida);
 	});
 
+
+/**
+ * Troca o ícone do botão por um spinner (padrão "Buttons" dos spinners do Bootstrap) e desabilita o
+ * botão enquanto o dado é buscado e copiado.
+ *
+ * @param HTMLButtonElement button
+ * @return function Restaura o ícone e reabilita o botão.
+ */
+let mostrarCarregando = function (button) {
+	const icone = button.querySelector('i.bi');
+	const spinner = document.createElement('span');
+	spinner.className = 'spinner-border spinner-border-sm me-1';
+	spinner.setAttribute('aria-hidden', 'true');
+
+	if (icone) {
+		icone.classList.add('d-none');
+		icone.before(spinner);
+	} else {
+		button.prepend(spinner);
+	}
+	button.disabled = true;
+	button.setAttribute('aria-busy', 'true');
+
+	return function () {
+		spinner.remove();
+		if (icone) {
+			icone.classList.remove('d-none');
+		}
+		button.disabled = false;
+		button.removeAttribute('aria-busy');
+	};
+}
+
 /**
  * Function responsible for searching for user/password information and writing it to the clipboard.
  * Also displays the copy tooltip.
@@ -296,10 +329,11 @@ document
  * @param Event that is triggering the function (handled)
  */
 let findUserPass = async function (event) {
-    let button = event.target;
-    if (button.tagName == 'I') {
-        button = button.parentElement;
+    const button = event.target.closest('.btn-clipboard');
+    if (!button || button.disabled) {
+        return;
     }
+    const restaurarBotao = mostrarCarregando(button);
 
     let body = {
         'type': button.getAttribute('data-clipboard-tipo'),
@@ -324,7 +358,12 @@ let findUserPass = async function (event) {
 					const text = dadoRetornado.data;
 
 					if (!text) {
-						throw new Error('Dados não encontrados na resposta');
+						// A entrada não tem esse dado cadastrado (o servidor devolve uma string vazia).
+						const vazio = new Error(body.type == 'user'
+							? 'Esta entrada não tem usuário cadastrado.'
+							: 'Esta entrada não tem senha cadastrada.');
+						vazio.name = 'DadoNaoCadastrado';
+						throw vazio;
 					}
 
 					resolve(text);
@@ -334,7 +373,15 @@ let findUserPass = async function (event) {
 			});
 
 			const clipboardItem = new ClipboardItem({'text/plain': buscaDados});
-			await navigator.clipboard.write([clipboardItem]);
+			try {
+				await navigator.clipboard.write([clipboardItem]);
+			} catch (erroClipboard) {
+				// Quando a busca falha, o navegador troca o motivo por um DOMException genérico
+				// ("Data provided to an operation does not meet requirements"): usa o motivo real.
+				throw await buscaDados.then(() => erroClipboard, (motivo) => motivo);
+			}
+			// O dado já está na área de transferência: volta o ícone antes do tooltip.
+			restaurarBotao();
 
 			let tooltip = new bootstrap.Tooltip(
 				button,
@@ -358,12 +405,20 @@ let findUserPass = async function (event) {
 			);
         }
     } catch (error) {
+		restaurarBotao();
+		if (error.name === 'DadoNaoCadastrado') {
+			alert(error.message);
+			return;
+		}
 		console.error(error);
 		alert(
 			'Erro ao copiar para área de transferência.'
 			+ '\n\nSolução: navegue até a entrada desejada e copie o conteúdo usando Ctrl+C.'
 			+ '\n\nDetalhes técnicos: ' + error.message
 		);
+    } finally {
+		// Em erro (ou navegador sem suporte) o ícone também volta; chamar de novo não tem efeito.
+		restaurarBotao();
     }
 }
 /* Aplicando o manipulador de evento no elemento HTML*/

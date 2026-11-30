@@ -34,3 +34,27 @@
 *.webm binary
 *.mp4 binary
 *.ogv binary
+
+# Left out of the distribution archives (Packagist / composer create-project, GitHub "Download ZIP"):
+# development, CI and quality files that an installation doesn't use. config/Seeds stays: the
+# insecure password catalog is loaded in production.
+/.github export-ignore
+/.claude export-ignore
+/tests export-ignore
+/artefatos export-ignore
+/CLAUDE.md export-ignore
+/deptrac.yaml export-ignore
+/deptrac.baseline.yaml export-ignore
+/infection.json5 export-ignore
+/infection-alteracoes.json5 export-ignore
+/pdepend.yml.dist export-ignore
+/phpcs.xml.dist export-ignore
+/phpmd.xml.dist export-ignore
+/phpmd.baseline.xml export-ignore
+/phpstan.neon.dist export-ignore
+/phpstan-baseline.neon export-ignore
+/phpunit.xml.dist export-ignore
+/psalm.xml export-ignore
+/qualidade.json export-ignore
+/qualidade-referencia.json export-ignore
+/bin/qualidade export-ignore

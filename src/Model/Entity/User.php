@@ -8,6 +8,7 @@ use App\Criptografia\Criptografia;
 use Authentication\PasswordHasher\DefaultPasswordHasher;
 use Cake\ORM\Entity;
 use PragmaRX\Google2FA\Google2FA;
+use function Cake\Core\env;
 
 /**
  * User Entity
@@ -29,6 +30,12 @@ use PragmaRX\Google2FA\Google2FA;
 class User extends Entity
 {
     public const LENGTH_SECRET_2FA = 32;
+
+    /**
+     * Variável de ambiente que, só em desenvolvimento, desliga a verificação do código do 2FA no login
+     * (ver valida2fa()). Fica fora do config/.env.example de propósito.
+     */
+    public const VARIAVEL_IGNORA_2FA = 'DESENVOLVIMENTO_IGNORA_2FA';
 
     /**
      * Fields that can be mass assigned using newEntity() or patchEntity().
@@ -120,17 +127,30 @@ class User extends Entity
     }
 
     /**
+     * Se a verificação do 2FA está desligada (só em desenvolvimento, por opção explícita).
+     *
+     * @return bool
+     */
+    public static function ignoraVerificacao2fa(): bool
+    {
+        return Application::isTheExecutionEnvironment(Application::DESENVOLVIMENTO)
+            && filter_var(env(self::VARIAVEL_IGNORA_2FA), FILTER_VALIDATE_BOOLEAN);
+    }
+
+    /**
      * Verifica se o código do 2FA informado é válido.
      *
-     * Em ambiente de desenvolvimento o código não é realmente validado, para
-     * facilitar o login local sem precisar de um autenticador TOTP configurado.
+     * O código só deixa de ser validado com as duas condições: ambiente de desenvolvimento e a variável
+     * de ambiente VARIAVEL_IGNORA_2FA ligada por quem desenvolve. O ambiente sozinho não basta: ele é
+     * detectado por `debug` e pelo config/.env, que uma instalação de produção copiada dos exemplos
+     * também pode ter, e aí qualquer código passaria.
      *
      * @param string $secret
      * @return bool
      */
     public function valida2fa(string $secret): bool
     {
-        if (Application::isTheExecutionEnvironment(Application::DESENVOLVIMENTO)) {
+        if (self::ignoraVerificacao2fa()) {
             return true;
         }
 

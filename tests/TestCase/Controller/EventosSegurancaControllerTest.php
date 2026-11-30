@@ -126,6 +126,6 @@ class EventosSegurancaControllerTest extends TestCase
         $this->assertResponseContains('Nenhum evento de segurança registrado.');
 
         $this->get('/');
-        $this->assertResponseContains('Nenhum evento de segurança registrado.');
+        $this->assertResponseContains('Nenhum evento de segurança nos últimos 7 dias.');
     }
 }

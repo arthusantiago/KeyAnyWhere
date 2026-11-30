@@ -6,7 +6,7 @@ use Cake\Database\Driver\Postgres;
 use App\Log\ErrorLogger;
 use App\Log\JsonFormatter;
 use Cake\Log\Engine\FileLog;
-use Cake\Mailer\Transport\MailTransport;
+use Cake\Mailer\Transport\SmtpTransport;
 
 return [
     /*
@@ -18,7 +18,7 @@ return [
      * Development Mode:
      * true: Errors and warnings shown.
      */
-    'debug' => filter_var(env('DEBUG', false), FILTER_VALIDATE_BOOLEAN),
+    'debug' => false,
 
     /*
      * Configure basic information about the application.
@@ -111,7 +111,7 @@ return [
          */
         '_cake_translations_' => [
             'className' => FileEngine::class,
-            'prefix' => 'myapp_cake_core_',
+            'prefix' => 'kaw_cake_core_',
             'path' => CACHE . 'persistent' . DS,
             'serialize' => true,
             'duration' => '+1 years',
@@ -126,7 +126,7 @@ return [
          */
         '_cake_model_' => [
             'className' => FileEngine::class,
-            'prefix' => 'myapp_cake_model_',
+            'prefix' => 'kaw_cake_model_',
             'path' => CACHE . 'models' . DS,
             'serialize' => true,
             'duration' => '+1 years',
@@ -216,24 +216,21 @@ return [
      * appropriate file to src/Mailer/Transport. Transports should be named
      * 'YourTransport.php', where 'Your' is the name of the transport.
      */
+    /*
+     * SMTP pronto para uso, configurado pelas variáveis EMAIL_TRANSPORT_DEFAULT_* (ver config/.env.example).
+     * O core ainda não envia e-mail. Porta 465 (padrão): SSL implícito, host com o prefixo `ssl://` e
+     * `tls` desligado. Porta 587: STARTTLS, host sem prefixo e EMAIL_TRANSPORT_DEFAULT_TLS=true.
+     */
     'EmailTransport' => [
         'default' => [
-            'className' => MailTransport::class,
-            /*
-             * The keys host, port, timeout, username, password, client and tls
-             * are used in SMTP transports
-             */
-            'host' => 'localhost',
-            'port' => 25,
+            'className' => SmtpTransport::class,
+            'host' => env('EMAIL_TRANSPORT_DEFAULT_HOST'),
+            'port' => (int)env('EMAIL_TRANSPORT_DEFAULT_PORT', 465),
             'timeout' => 30,
-            /*
-             * It is recommended to set these options through your environment or app_local.php
-             */
             'username' => env('EMAIL_TRANSPORT_DEFAULT_USER'),
             'password' => env('EMAIL_TRANSPORT_DEFAULT_PASSWORD'),
             'client' => null,
-            'tls' => false,
-            'url' => env('EMAIL_TRANSPORT_DEFAULT_URL', null),
+            'tls' => filter_var(env('EMAIL_TRANSPORT_DEFAULT_TLS', false), FILTER_VALIDATE_BOOLEAN),
         ],
     ],
 
@@ -249,7 +246,7 @@ return [
     'Email' => [
         'default' => [
             'transport' => 'default',
-            'from' => 'you@localhost',
+            'from' => env('EMAIL_DEFAULT_FROM', 'you@localhost'),
             /*
              * Will by default be set to config value of App.encoding, if that exists otherwise to UTF-8.
              */
@@ -288,6 +285,7 @@ return [
             'persistent' => false,
             'timezone' => 'UTC',
             'host' => env('DB_DEFAULT_HOST'),
+            'port' => env('DB_DEFAULT_PORT', 5432),
             'username' => env('DB_DEFAULT_USER'),
             'password' => env('DB_DEFAULT_PASSWORD'),
             'database' => env('DB_DEFAULT_NAME'),
@@ -301,14 +299,21 @@ return [
              * then you MUST use the `flags` config to set your charset encoding.
              * For e.g. `'flags' => [\PDO::MYSQL_ATTR_INIT_COMMAND => 'SET NAMES utf8mb4']`
              */
-            'flags' => [
-                /* Ativa a conexão criptografada com o banco de dados
-                 * Documentação auxiliar:
-                 * - https://www.postgresql.org/docs/current/libpq-connect.html#LIBPQ-CONNECT-SSLMODE
-                 * - https://book.cakephp.org/4/en/orm/database-basics.html#configuration
-                 */
-                'sslmode' => env('DB_DEFAULT_SSLMODE', 'require'),
-            ],
+            'flags' => [],
+            /*
+             * Conexão criptografada (TLS) com o banco de dados. O driver Postgres do CakePHP leva o
+             * `ssl_mode` para o DSN do libpq só com `ssl` ligado; dentro de `flags` (como era até a 2.4.0)
+             * o valor era ignorado e valia o padrão do libpq (`prefer`: sem SSL no servidor, a conexão
+             * seguia sem criptografia, sem erro).
+             *
+             * `require` cifra a conexão e recusa um servidor sem SSL; não confere o certificado. Para
+             * conferir, use `verify-full` com `ssl_ca`. Para um PostgreSQL sem SSL na mesma máquina,
+             * mude no config/app_local.php: 'Datasources' => ['default' => ['ssl_mode' => 'prefer']].
+             *
+             * - https://www.postgresql.org/docs/current/libpq-connect.html#LIBPQ-CONNECT-SSLMODE
+             */
+            'ssl' => true,
+            'ssl_mode' => 'require',
             'cacheMetadata' => true,
             'log' => false,
 
@@ -339,7 +344,7 @@ return [
             'className' => Connection::class,
             'driver' => Postgres::class,
             'persistent' => false,
-            'timezone' => 'UTC',
+            'timezone' => env('DB_TEST_TIMEZONE'),
             'host' => env('DB_TEST_HOST'),
             'port' => env('DB_TEST_PORT', 5432),
             'username' => env('DB_TEST_USER'),
@@ -358,13 +363,12 @@ return [
      * Configures logging options
      */
     'Log' => [
-        // Um arquivo por nível, em JSON (App\Log\JsonFormatter).
+        // Um arquivo por nível, em JSON (App\Log\JsonFormatter)
         // `scopes => null`: estes motores só recebem log sem escopo; o escopo `seguranca` tem o seu.
         'debug' => [
             'className' => FileLog::class,
             'path' => LOGS,
             'file' => 'debug',
-            'url' => env('LOG_DEBUG_URL', null),
             'scopes' => null,
             'levels' => ['debug'],
             'formatter' => ['className' => JsonFormatter::class, 'app' => 'keyanywhere'],
@@ -373,7 +377,6 @@ return [
             'className' => FileLog::class,
             'path' => LOGS,
             'file' => 'notice',
-            'url' => env('LOG_DEBUG_URL', null),
             'scopes' => null,
             'levels' => ['notice'],
             'formatter' => ['className' => JsonFormatter::class, 'app' => 'keyanywhere'],
@@ -382,7 +385,6 @@ return [
             'className' => FileLog::class,
             'path' => LOGS,
             'file' => 'info',
-            'url' => env('LOG_DEBUG_URL', null),
             'scopes' => null,
             'levels' => ['info'],
             'formatter' => ['className' => JsonFormatter::class, 'app' => 'keyanywhere'],
@@ -391,7 +393,6 @@ return [
             'className' => FileLog::class,
             'path' => LOGS,
             'file' => 'warning',
-            'url' => env('LOG_ERROR_URL', null),
             'scopes' => null,
             'levels' => ['warning'],
             'formatter' => ['className' => JsonFormatter::class, 'app' => 'keyanywhere'],
@@ -400,7 +401,6 @@ return [
             'className' => FileLog::class,
             'path' => LOGS,
             'file' => 'error',
-            'url' => env('LOG_ERROR_URL', null),
             'scopes' => null,
             'levels' => ['error'],
             'formatter' => ['className' => JsonFormatter::class, 'app' => 'keyanywhere'],
@@ -409,7 +409,6 @@ return [
             'className' => FileLog::class,
             'path' => LOGS,
             'file' => 'critical',
-            'url' => env('LOG_ERROR_URL', null),
             'scopes' => null,
             'levels' => ['critical'],
             'formatter' => ['className' => JsonFormatter::class, 'app' => 'keyanywhere'],
@@ -418,7 +417,6 @@ return [
             'className' => FileLog::class,
             'path' => LOGS,
             'file' => 'alert',
-            'url' => env('LOG_ERROR_URL', null),
             'scopes' => null,
             'levels' => ['alert'],
             'formatter' => ['className' => JsonFormatter::class, 'app' => 'keyanywhere'],
@@ -427,7 +425,6 @@ return [
             'className' => FileLog::class,
             'path' => LOGS,
             'file' => 'emergency',
-            'url' => env('LOG_ERROR_URL', null),
             'scopes' => null,
             'levels' => ['emergency'],
             'formatter' => ['className' => JsonFormatter::class, 'app' => 'keyanywhere'],
@@ -438,7 +435,6 @@ return [
             'className' => FileLog::class,
             'path' => LOGS,
             'file' => 'seguranca',
-            'url' => env('LOG_ERROR_URL', null),
             'scopes' => ['seguranca'],
             'levels' => [],
             'formatter' => ['className' => JsonFormatter::class, 'app' => 'keyanywhere'],

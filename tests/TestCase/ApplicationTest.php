@@ -17,7 +17,9 @@ declare(strict_types=1);
 namespace App\Test\TestCase;
 
 use App\Application;
+use App\Console\MigrateSemDumpCommand;
 use Authentication\AuthenticationService;
+use Cake\Console\CommandCollection;
 use Cake\Core\Configure;
 use Cake\Error\Middleware\ErrorHandlerMiddleware;
 use Cake\Http\MiddlewareQueue;
@@ -27,6 +29,7 @@ use Cake\Routing\Middleware\RoutingMiddleware;
 use Cake\TestSuite\IntegrationTestTrait;
 use Cake\TestSuite\TestCase;
 use InvalidArgumentException;
+use Migrations\Command\MigrateCommand;
 use PHPUnit\Framework\Attributes\DataProvider;
 
 /**
@@ -204,5 +207,47 @@ class ApplicationTest extends TestCase
         } finally {
             unlink($local);
         }
+    }
+
+    /**
+     * Fora do desenvolvimento, o `migrations migrate` é o do core, que não grava o dump do schema.
+     *
+     * @return void
+     */
+    public function testMigrateSemDumpForaDoDesenvolvimento(): void
+    {
+        $commands = $this->comandosDosPlugins(false);
+
+        $this->assertSame(MigrateSemDumpCommand::class, $commands->get('migrations migrate'));
+    }
+
+    /**
+     * Em desenvolvimento fica o comando do plugin, que grava o dump usado pelo `bake migration_diff`.
+     *
+     * @return void
+     */
+    public function testMigrateDoPluginEmDesenvolvimento(): void
+    {
+        $commands = $this->comandosDosPlugins(true);
+
+        $this->assertSame(MigrateCommand::class, $commands->get('migrations migrate'));
+    }
+
+    /**
+     * Os comandos que a aplicação registra depois do `bootstrap()`, como o `bin/cake` faz.
+     *
+     * O `debug` é definido depois do `bootstrap()`, que recarrega o `config/app.php`.
+     *
+     * @param bool $debug Valor de `debug` (com ele ligado, fora do servidor web, é desenvolvimento).
+     * @return \Cake\Console\CommandCollection
+     */
+    private function comandosDosPlugins(bool $debug): CommandCollection
+    {
+        $app = new Application(dirname(dirname(__DIR__)) . '/config');
+        $app->bootstrap();
+        $app->pluginBootstrap();
+        Configure::write('debug', $debug);
+
+        return $app->pluginConsole($app->console(new CommandCollection()));
     }
 }
