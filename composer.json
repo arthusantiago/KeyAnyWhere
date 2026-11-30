@@ -3,7 +3,14 @@
     "description": "KeyAnyWhere or KAW, is a simple user and password manager",
     "homepage": "https://keyanywhere.com.br/",
     "type": "project",
+    "keywords": ["password-manager", "credentials", "self-hosted", "2fa", "cakephp", "security"],
     "license": "MIT",
+    "support": {
+        "issues": "https://github.com/arthusantiago/KeyAnyWhere/issues",
+        "source": "https://github.com/arthusantiago/KeyAnyWhere",
+        "docs": "https://github.com/arthusantiago/KeyAnyWhere/wiki",
+        "security": "https://github.com/arthusantiago/KeyAnyWhere/security/policy"
+    },
     "authors": [
         {
             "name": "Arthu Santiago",
