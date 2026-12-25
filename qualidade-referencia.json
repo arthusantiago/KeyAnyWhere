@@ -1,15 +1,15 @@
 {
     "descricao": "Referência da catraca do bin/qualidade: o CI reprova se uma métrica piorar. Atualizar com `composer qualidade:referencia` depois de uma melhora.",
-    "gerado_em": "2026-11-11",
+    "gerado_em": "2026-12-25",
     "metricas": {
         "nota": 86.6,
-        "tipos": 63.8,
+        "tipos": 69.6,
         "complexidade": 100,
         "coesao": 95.7,
         "arquitetura": 99.6,
         "cobertura": 96.3,
         "mutacao": 75.1,
-        "divida_phpstan": 350,
+        "divida_phpstan": 328,
         "divida_phpmd": 2,
         "divida_deptrac": 3,
         "excecoes_phpmd": 0
