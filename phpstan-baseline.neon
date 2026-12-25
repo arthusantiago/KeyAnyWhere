@@ -481,31 +481,7 @@ parameters:
 			path: src/Model/Table/CategoriasTable.php
 
 		-
-			message: '#^PHPDoc tag @method for method App\\Model\\Table\\CategoriasTable\:\:deleteMany\(\) return type contains generic interface Cake\\Datasource\\ResultSetInterface but does not specify its types\: TKey, TValue$#'
-			identifier: missingType.generics
-			count: 1
-			path: src/Model/Table/CategoriasTable.php
-
-		-
-			message: '#^PHPDoc tag @method for method App\\Model\\Table\\CategoriasTable\:\:deleteManyOrFail\(\) return type contains generic interface Cake\\Datasource\\ResultSetInterface but does not specify its types\: TKey, TValue$#'
-			identifier: missingType.generics
-			count: 1
-			path: src/Model/Table/CategoriasTable.php
-
-		-
 			message: '#^PHPDoc tag @method for method App\\Model\\Table\\CategoriasTable\:\:findOrCreate\(\) parameter \#1 \$search contains generic class Cake\\ORM\\Query\\SelectQuery but does not specify its types\: TSubject$#'
-			identifier: missingType.generics
-			count: 1
-			path: src/Model/Table/CategoriasTable.php
-
-		-
-			message: '#^PHPDoc tag @method for method App\\Model\\Table\\CategoriasTable\:\:saveMany\(\) return type contains generic interface Cake\\Datasource\\ResultSetInterface but does not specify its types\: TKey, TValue$#'
-			identifier: missingType.generics
-			count: 1
-			path: src/Model/Table/CategoriasTable.php
-
-		-
-			message: '#^PHPDoc tag @method for method App\\Model\\Table\\CategoriasTable\:\:saveManyOrFail\(\) return type contains generic interface Cake\\Datasource\\ResultSetInterface but does not specify its types\: TKey, TValue$#'
 			identifier: missingType.generics
 			count: 1
 			path: src/Model/Table/CategoriasTable.php
@@ -655,31 +631,7 @@ parameters:
 			path: src/Model/Table/EntradasTable.php
 
 		-
-			message: '#^PHPDoc tag @method for method App\\Model\\Table\\EntradasTable\:\:deleteMany\(\) return type contains generic interface Cake\\Datasource\\ResultSetInterface but does not specify its types\: TKey, TValue$#'
-			identifier: missingType.generics
-			count: 1
-			path: src/Model/Table/EntradasTable.php
-
-		-
-			message: '#^PHPDoc tag @method for method App\\Model\\Table\\EntradasTable\:\:deleteManyOrFail\(\) return type contains generic interface Cake\\Datasource\\ResultSetInterface but does not specify its types\: TKey, TValue$#'
-			identifier: missingType.generics
-			count: 1
-			path: src/Model/Table/EntradasTable.php
-
-		-
 			message: '#^PHPDoc tag @method for method App\\Model\\Table\\EntradasTable\:\:findOrCreate\(\) parameter \#1 \$search contains generic class Cake\\ORM\\Query\\SelectQuery but does not specify its types\: TSubject$#'
-			identifier: missingType.generics
-			count: 1
-			path: src/Model/Table/EntradasTable.php
-
-		-
-			message: '#^PHPDoc tag @method for method App\\Model\\Table\\EntradasTable\:\:saveMany\(\) return type contains generic interface Cake\\Datasource\\ResultSetInterface but does not specify its types\: TKey, TValue$#'
-			identifier: missingType.generics
-			count: 1
-			path: src/Model/Table/EntradasTable.php
-
-		-
-			message: '#^PHPDoc tag @method for method App\\Model\\Table\\EntradasTable\:\:saveManyOrFail\(\) return type contains generic interface Cake\\Datasource\\ResultSetInterface but does not specify its types\: TKey, TValue$#'
 			identifier: missingType.generics
 			count: 1
 			path: src/Model/Table/EntradasTable.php
@@ -835,31 +787,7 @@ parameters:
 			path: src/Model/Table/InsecurePasswordsTable.php
 
 		-
-			message: '#^PHPDoc tag @method for method App\\Model\\Table\\InsecurePasswordsTable\:\:deleteMany\(\) return type contains generic interface Cake\\Datasource\\ResultSetInterface but does not specify its types\: TKey, TValue$#'
-			identifier: missingType.generics
-			count: 1
-			path: src/Model/Table/InsecurePasswordsTable.php
-
-		-
-			message: '#^PHPDoc tag @method for method App\\Model\\Table\\InsecurePasswordsTable\:\:deleteManyOrFail\(\) return type contains generic interface Cake\\Datasource\\ResultSetInterface but does not specify its types\: TKey, TValue$#'
-			identifier: missingType.generics
-			count: 1
-			path: src/Model/Table/InsecurePasswordsTable.php
-
-		-
 			message: '#^PHPDoc tag @method for method App\\Model\\Table\\InsecurePasswordsTable\:\:findOrCreate\(\) parameter \#1 \$search contains generic class Cake\\ORM\\Query\\SelectQuery but does not specify its types\: TSubject$#'
-			identifier: missingType.generics
-			count: 1
-			path: src/Model/Table/InsecurePasswordsTable.php
-
-		-
-			message: '#^PHPDoc tag @method for method App\\Model\\Table\\InsecurePasswordsTable\:\:saveMany\(\) return type contains generic interface Cake\\Datasource\\ResultSetInterface but does not specify its types\: TKey, TValue$#'
-			identifier: missingType.generics
-			count: 1
-			path: src/Model/Table/InsecurePasswordsTable.php
-
-		-
-			message: '#^PHPDoc tag @method for method App\\Model\\Table\\InsecurePasswordsTable\:\:saveManyOrFail\(\) return type contains generic interface Cake\\Datasource\\ResultSetInterface but does not specify its types\: TKey, TValue$#'
 			identifier: missingType.generics
 			count: 1
 			path: src/Model/Table/InsecurePasswordsTable.php
@@ -1003,31 +931,7 @@ parameters:
 			path: src/Model/Table/SessionsTable.php
 
 		-
-			message: '#^PHPDoc tag @method for method App\\Model\\Table\\SessionsTable\:\:deleteMany\(\) return type contains generic interface Cake\\Datasource\\ResultSetInterface but does not specify its types\: TKey, TValue$#'
-			identifier: missingType.generics
-			count: 1
-			path: src/Model/Table/SessionsTable.php
-
-		-
-			message: '#^PHPDoc tag @method for method App\\Model\\Table\\SessionsTable\:\:deleteManyOrFail\(\) return type contains generic interface Cake\\Datasource\\ResultSetInterface but does not specify its types\: TKey, TValue$#'
-			identifier: missingType.generics
-			count: 1
-			path: src/Model/Table/SessionsTable.php
-
-		-
 			message: '#^PHPDoc tag @method for method App\\Model\\Table\\SessionsTable\:\:findOrCreate\(\) parameter \#1 \$search contains generic class Cake\\ORM\\Query\\SelectQuery but does not specify its types\: TSubject$#'
-			identifier: missingType.generics
-			count: 1
-			path: src/Model/Table/SessionsTable.php
-
-		-
-			message: '#^PHPDoc tag @method for method App\\Model\\Table\\SessionsTable\:\:saveMany\(\) return type contains generic interface Cake\\Datasource\\ResultSetInterface but does not specify its types\: TKey, TValue$#'
-			identifier: missingType.generics
-			count: 1
-			path: src/Model/Table/SessionsTable.php
-
-		-
-			message: '#^PHPDoc tag @method for method App\\Model\\Table\\SessionsTable\:\:saveManyOrFail\(\) return type contains generic interface Cake\\Datasource\\ResultSetInterface but does not specify its types\: TKey, TValue$#'
 			identifier: missingType.generics
 			count: 1
 			path: src/Model/Table/SessionsTable.php
@@ -1177,31 +1081,7 @@ parameters:
 			path: src/Model/Table/UsersTable.php
 
 		-
-			message: '#^PHPDoc tag @method for method App\\Model\\Table\\UsersTable\:\:deleteMany\(\) return type contains generic interface Cake\\Datasource\\ResultSetInterface but does not specify its types\: TKey, TValue$#'
-			identifier: missingType.generics
-			count: 1
-			path: src/Model/Table/UsersTable.php
-
-		-
-			message: '#^PHPDoc tag @method for method App\\Model\\Table\\UsersTable\:\:deleteManyOrFail\(\) return type contains generic interface Cake\\Datasource\\ResultSetInterface but does not specify its types\: TKey, TValue$#'
-			identifier: missingType.generics
-			count: 1
-			path: src/Model/Table/UsersTable.php
-
-		-
 			message: '#^PHPDoc tag @method for method App\\Model\\Table\\UsersTable\:\:findOrCreate\(\) parameter \#1 \$search contains generic class Cake\\ORM\\Query\\SelectQuery but does not specify its types\: TSubject$#'
-			identifier: missingType.generics
-			count: 1
-			path: src/Model/Table/UsersTable.php
-
-		-
-			message: '#^PHPDoc tag @method for method App\\Model\\Table\\UsersTable\:\:saveMany\(\) return type contains generic interface Cake\\Datasource\\ResultSetInterface but does not specify its types\: TKey, TValue$#'
-			identifier: missingType.generics
-			count: 1
-			path: src/Model/Table/UsersTable.php
-
-		-
-			message: '#^PHPDoc tag @method for method App\\Model\\Table\\UsersTable\:\:saveManyOrFail\(\) return type contains generic interface Cake\\Datasource\\ResultSetInterface but does not specify its types\: TKey, TValue$#'
 			identifier: missingType.generics
 			count: 1
 			path: src/Model/Table/UsersTable.php
