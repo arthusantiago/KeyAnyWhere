@@ -109,6 +109,16 @@ class User extends Entity
     }
 
     /**
+     * Os campos guardados criptografados (lidos pela troca da chave).
+     *
+     * @return array<string>
+     */
+    public static function camposCriptografados(): array
+    {
+        return ['tfa_secret'];
+    }
+
+    /**
      * Retorna o segredo do 2FA descriptografado.
      *
      * @return string
