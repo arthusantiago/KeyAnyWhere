@@ -31,18 +31,6 @@ parameters:
 			path: src/Controller/CategoriasController.php
 
 		-
-			message: '#^Access to an undefined property Cake\\Datasource\\EntityInterface\:\:\$id\.$#'
-			identifier: property.notFound
-			count: 1
-			path: src/Controller/EntradasController.php
-
-		-
-			message: '#^Call to an undefined method Cake\\Datasource\\EntityInterface\:\:tituloDescrip\(\)\.$#'
-			identifier: method.notFound
-			count: 1
-			path: src/Controller/EntradasController.php
-
-		-
 			message: '#^Cannot access offset ''id'' on array\|object\|null\.$#'
 			identifier: offsetAccess.nonOffsetAccessible
 			count: 1
@@ -99,13 +87,7 @@ parameters:
 		-
 			message: '#^Parameter \#1 \$string of method Cake\\Http\\Response\:\:withStringBody\(\) expects string\|null, string\|false given\.$#'
 			identifier: argument.type
-			count: 6
-			path: src/Controller/EntradasController.php
-
-		-
-			message: '#^Variable \$response might not be defined\.$#'
-			identifier: variable.undefined
-			count: 1
+			count: 5
 			path: src/Controller/EntradasController.php
 
 		-
@@ -241,12 +223,6 @@ parameters:
 			path: src/Model/Entity/Entrada.php
 
 		-
-			message: '#^Parameter \#1 \$strCriptografada of static method App\\Criptografia\\Criptografia\:\:descriptografar\(\) expects string, string\|null given\.$#'
-			identifier: argument.type
-			count: 2
-			path: src/Model/Entity/Entrada.php
-
-		-
 			message: '#^Property App\\Model\\Entity\\Entrada\:\:\$_accessible type has no value type specified in iterable type array\.$#'
 			identifier: missingType.iterableValue
 			count: 1
@@ -323,18 +299,6 @@ parameters:
 			identifier: missingType.iterableValue
 			count: 1
 			path: src/Model/Entity/User.php
-
-		-
-			message: '#^Access to an undefined property Cake\\Datasource\\EntityInterface\:\:\$id\.$#'
-			identifier: property.notFound
-			count: 1
-			path: src/Model/Table/CategoriasTable.php
-
-		-
-			message: '#^Call to an undefined method Cake\\Datasource\\EntityInterface\:\:nomeDescrip\(\)\.$#'
-			identifier: method.notFound
-			count: 1
-			path: src/Model/Table/CategoriasTable.php
 
 		-
 			message: '#^Cannot use \+\+ on int\|false\.$#'
@@ -1300,12 +1264,6 @@ parameters:
 			message: '#^Call to method PHPUnit\\Framework\\Assert\:\:assertIsString\(\) with non\-falsy\-string will always evaluate to true\.$#'
 			identifier: method.alreadyNarrowedType
 			count: 5
-			path: tests/TestCase/Criptografia/CriptografiaTest.php
-
-		-
-			message: '#^Call to method PHPUnit\\Framework\\Assert\:\:assertIsString\(\) with string will always evaluate to true\.$#'
-			identifier: method.alreadyNarrowedType
-			count: 4
 			path: tests/TestCase/Criptografia/CriptografiaTest.php
 
 		-

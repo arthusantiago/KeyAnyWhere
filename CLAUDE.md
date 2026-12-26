@@ -84,6 +84,8 @@ In `Application::middleware()`: ErrorHandler → Asset → Routing → BodyParse
 
 `App\Criptografia\Criptografia` wraps `sodium_crypto_secretbox` using `env('KEY_CRIPTOGRAFIC')` as the key; each call generates a fresh nonce, so **encrypting the same plaintext twice produces different ciphertext** — this matters for tests and for auditing/diffing changed fields. It's used (via entity mutators/`*Descrip()` accessors) for `Entrada::titulo/username/password/link/anotacoes`, `Categoria::nome`, and `User::tfa_secret`. `User::password` is the only field hashed instead (bcrypt via `DefaultPasswordHasher`).
 
+A value that can't be decrypted (corrupted, encrypted with another key, missing key) is always a `DescriptografiaException`, never an error text: the text used to land in the edit form and be saved over the data. `Entrada`/`Categoria` (`CamposCriptografadosTrait`) have two kinds of reader: `*Descrip()` throws, for code that uses the value (form, clipboard, which answers 422); `*Exibicao()` shows "(dado ilegível)", for listings and the menu, which can't go down because of one row — never use it as a form value. The edit actions refuse GET and POST while `camposIlegiveis()` isn't empty (`DadoIlegivelTrait`: flash + `Log::error` with the field names only); deleting still works. An unreadable `tfa_secret` accepts no code.
+
 ### Custom validation: `ValidatorKaw`
 
 `App\Model\Custom\ValidatorKaw extends Validator` adds `checkXSS()`, used throughout `validationDefault()` on every Table. It runs `voku/anti-xss` against the field and, if it finds anything, logs an `xss_detectado` security event (`App\Log\Seguranca`, level `alert`, with table, field and action in the context — never the malicious content).
