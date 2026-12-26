@@ -93,7 +93,7 @@ class Categoria extends Entity
     /**
      * @inheritDoc
      */
-    protected static function camposCriptografados(): array
+    public static function camposCriptografados(): array
     {
         return ['nome'];
     }

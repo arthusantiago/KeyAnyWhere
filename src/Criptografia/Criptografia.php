@@ -3,6 +3,7 @@ declare(strict_types=1);
 
 namespace App\Criptografia;
 
+use SensitiveParameter;
 use SodiumException;
 
 /**
@@ -14,15 +15,17 @@ class Criptografia
      * Criptografa o texto informado.
      *
      * @param string $textoPuro
+     * @param string|null $chave Em hexadecimal; nulo usa a da instalação. Só a troca de chave informa outra.
      * @return string
+     * @throws \App\Criptografia\DescriptografiaException Sem a chave, ou com uma malformada.
      */
-    public static function criptografar(string $textoPuro): string
+    public static function criptografar(string $textoPuro, #[SensitiveParameter] ?string $chave = null): string
     {
         $nonce = random_bytes(SODIUM_CRYPTO_SECRETBOX_NONCEBYTES);
         $encrypted = sodium_crypto_secretbox(
             $textoPuro,
             $nonce,
-            sodium_hex2bin(env('KEY_CRIPTOGRAFIC')),
+            self::chave($chave),
         );
 
         sodium_memzero($textoPuro);
@@ -38,12 +41,15 @@ class Criptografia
      * chave chegar ao log.
      *
      * @param string $strCriptografada
+     * @param string|null $chave Em hexadecimal; nulo usa a da instalação. Só a troca de chave informa outra.
      * @return string
      * @throws \App\Criptografia\DescriptografiaException
      */
-    public static function descriptografar(string $strCriptografada): string
-    {
-        $chave = self::chave();
+    public static function descriptografar(
+        string $strCriptografada,
+        #[SensitiveParameter] ?string $chave = null,
+    ): string {
+        $chave = self::chave($chave);
 
         try {
             $decoded = sodium_hex2bin($strCriptografada);
@@ -62,15 +68,33 @@ class Criptografia
     }
 
     /**
-     * A chave da instalação (KEY_CRIPTOGRAFIC), em binário.
+     * Se a chave, em hexadecimal, pode ser usada para cifrar.
      *
+     * @param string $chave
+     * @return bool
+     */
+    public static function chaveValida(#[SensitiveParameter] string $chave): bool
+    {
+        try {
+            self::chave($chave);
+        } catch (DescriptografiaException) {
+            return false;
+        }
+
+        return true;
+    }
+
+    /**
+     * A chave em binário: a informada ou, com nulo, a da instalação (KEY_CRIPTOGRAFIC).
+     *
+     * @param string|null $informada
      * @return string
      * @throws \App\Criptografia\DescriptografiaException Sem a chave, ou com uma malformada.
      */
-    private static function chave(): string
+    private static function chave(#[SensitiveParameter] ?string $informada): string
     {
         try {
-            $chave = sodium_hex2bin((string)env('KEY_CRIPTOGRAFIC'));
+            $chave = sodium_hex2bin($informada ?? (string)env('KEY_CRIPTOGRAFIC'));
         } catch (SodiumException) {
             $chave = '';
         }

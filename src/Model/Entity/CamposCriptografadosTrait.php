@@ -21,7 +21,7 @@ trait CamposCriptografadosTrait
      *
      * @return array<string>
      */
-    abstract protected static function camposCriptografados(): array;
+    abstract public static function camposCriptografados(): array;
 
     /**
      * Os campos que têm dado e não podem ser descriptografados. A edição não abre nem grava com algum deles:
