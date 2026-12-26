@@ -21,7 +21,7 @@ class PathsTest extends TestCase
     {
         $codigo = 'require $argv[1]; echo json_encode(["TMP" => TMP, "LOGS" => LOGS, "CACHE" => CACHE]);';
         $processo = proc_open(
-            [PHP_BINARY, '-r', $codigo, CONFIG . 'paths.php'],
+            [PHP_BINARY, '-r', $codigo, dirname(__DIR__, 2) . '/config/paths.php'],
             [1 => ['pipe', 'w']],
             $pipes,
             null,
