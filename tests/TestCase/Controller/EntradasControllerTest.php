@@ -550,7 +550,7 @@ class EntradasControllerTest extends TestCase
         $this->post('/entradas/edit/1', [
             'titulo' => 'Outro título',
             'username' => 'usuario.teste',
-            'password' => 'Não foi possivel descriptografar.',
+            'password' => self::gerarSenhaDeTeste(),
             'link' => 'https://exemplo.com',
             'anotacoes' => 'x',
             'categoria_id' => 1,
