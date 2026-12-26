@@ -62,13 +62,16 @@ define('TESTS', ROOT . DS . 'tests' . DS);
 
 /*
  * Path to the temporary files directory.
+ *
+ * APP_TMP_DIR muda a pasta, para instâncias que dividem o código sem dividir os arquivos (cada uma
+ * com o seu usuário no servidor). Sem ela, tmp/ na raiz do projeto.
  */
-define('TMP', ROOT . DS . 'tmp' . DS);
+define('TMP', rtrim(getenv('APP_TMP_DIR') ?: ROOT . DS . 'tmp', DS) . DS);
 
 /*
- * Path to the logs directory.
+ * Path to the logs directory. APP_LOGS_DIR muda a pasta, como a APP_TMP_DIR acima.
  */
-define('LOGS', ROOT . DS . 'logs' . DS);
+define('LOGS', rtrim(getenv('APP_LOGS_DIR') ?: ROOT . DS . 'logs', DS) . DS);
 
 /*
  * Path to the cache files directory. It can be shared between hosts in a multi-server setup.
