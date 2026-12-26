@@ -6,6 +6,7 @@ namespace App\Test\TestCase\Controller;
 use App\Service\VerificadorSenhaInseguraInterface;
 use Cake\TestSuite\IntegrationTestTrait;
 use Cake\TestSuite\TestCase;
+use PHPUnit\Framework\Attributes\DataProvider;
 
 /**
  * App\Controller\EntradasController Test Case
@@ -483,5 +484,140 @@ class EntradasControllerTest extends TestCase
         // O que está no catálogo local deixa de valer com o verificador trocado
         $this->post('/entradas/senha-insegura', ['password' => self::gerarSenhaDeTeste()]);
         $this->assertFalse(json_decode((string)$this->_response?->getBody(), true)['localizado']);
+    }
+
+    /**
+     * Estraga o texto cifrado de campos da entrada 1, direto no banco (como um registro corrompido ou
+     * cifrado com outra chave).
+     *
+     * @param array<string> $campos
+     * @return void
+     */
+    private function corrompeEntrada(array $campos): void
+    {
+        $this->getTableLocator()->get('Entradas')
+            ->updateAll(array_fill_keys($campos, str_repeat('ab', 60)), ['id' => 1]);
+    }
+
+    /**
+     * Campos da entrada que a edição não pode abrir quando estão ilegíveis.
+     *
+     * @return array<string, array{string}>
+     */
+    public static function camposCriptografadosProvider(): array
+    {
+        return [
+            'titulo' => ['titulo'],
+            'username' => ['username'],
+            'password' => ['password'],
+            'link' => ['link'],
+            'anotacoes' => ['anotacoes'],
+        ];
+    }
+
+    /**
+     * Um dado ilegível não pode aparecer no formulário: quem salvasse a tela gravaria a mensagem de erro por
+     * cima dele. A edição não abre e explica o motivo.
+     *
+     * @param string $campo
+     * @return void
+     */
+    #[DataProvider('camposCriptografadosProvider')]
+    public function testEditComDadoIlegivelNaoAbreOFormulario(string $campo): void
+    {
+        $this->corrompeEntrada([$campo]);
+        $this->loginAsUser();
+
+        $this->get('/entradas/edit/1');
+
+        $this->assertRedirect(['controller' => 'Categorias', 'action' => 'listagemEntradas', 1]);
+        $this->assertFlashMessageAt(0, 'Não foi possível ler os dados guardados, e por isso a edição não abriu. '
+            . 'Nada foi alterado. Avise o administrador do sistema.');
+    }
+
+    /**
+     * O POST também é recusado: nenhum campo da entrada muda, nem os legíveis.
+     *
+     * @return void
+     */
+    public function testEditComDadoIlegivelNaoGravaNada(): void
+    {
+        $this->corrompeEntrada(['password']);
+        $entradas = $this->getTableLocator()->get('Entradas');
+        $antes = $entradas->get(1)->toArray() + ['password' => $entradas->get(1)->get('password')];
+        $this->loginAsUser();
+
+        $this->post('/entradas/edit/1', [
+            'titulo' => 'Outro título',
+            'username' => 'usuario.teste',
+            'password' => self::gerarSenhaDeTeste(),
+            'link' => 'https://exemplo.com',
+            'anotacoes' => 'x',
+            'categoria_id' => 1,
+        ]);
+
+        $this->assertRedirect(['controller' => 'Categorias', 'action' => 'listagemEntradas', 1]);
+        $depois = $entradas->get(1);
+        $this->assertEquals($antes, $depois->toArray() + ['password' => $depois->get('password')]);
+    }
+
+    /**
+     * O clipboard não devolve a mensagem de erro como se fosse a senha.
+     *
+     * @return void
+     */
+    public function testClipboardDeDadoIlegivelRetorna422(): void
+    {
+        $this->corrompeEntrada(['password', 'username']);
+        $this->loginAsUser();
+
+        foreach (['user', 'password'] as $tipo) {
+            $this->post('/entradas/clipboard', ['id' => 1, 'type' => $tipo]);
+
+            $this->assertResponseCode(422, $tipo);
+            $body = json_decode($this->_getBodyAsString(), true);
+            $this->assertSame(['mensagem' => 'Não foi possível ler este dado. Avise o administrador do sistema.'], $body);
+        }
+    }
+
+    /**
+     * A busca pula o título ilegível em vez de falhar.
+     *
+     * @return void
+     */
+    public function testBuscaIgnoraTituloIlegivel(): void
+    {
+        $this->corrompeEntrada(['titulo']);
+        $this->loginAsUser();
+
+        $this->post('/entradas/busca', ['stringBusca' => 'ilegível']);
+
+        $this->assertResponseOk();
+        $this->assertSame([], json_decode($this->_getBodyAsString(), true));
+    }
+
+    /**
+     * Uma entrada ilegível ainda pode ser excluída, e não impede a criação de outra na mesma categoria.
+     *
+     * @return void
+     */
+    public function testEntradaIlegivelNaoImpedeCriarNemExcluir(): void
+    {
+        $this->corrompeEntrada(['titulo', 'username', 'password', 'link', 'anotacoes']);
+        $entradas = $this->getTableLocator()->get('Entradas');
+        $this->loginAsUser();
+
+        $this->post('/entradas/add', [
+            'titulo' => 'Nova entrada',
+            'username' => 'usuario',
+            'password' => self::gerarSenhaDeTeste(),
+            'link' => 'https://exemplo.com',
+            'anotacoes' => '',
+            'categoria_id' => 1,
+        ]);
+        $this->assertSame(2, $entradas->find()->count());
+
+        $this->post('/entradas/delete', ['id' => 1]);
+        $this->assertFalse($entradas->exists(['id' => 1]));
     }
 }

@@ -125,4 +125,16 @@ class UserTest extends TestCase
 
         $this->assertFalse($user->valida2fa('000000'));
     }
+
+    /**
+     * Com o segredo do 2FA ilegível, nenhum código é aceito (e o login não quebra com um erro 500).
+     *
+     * @return void
+     */
+    public function testValida2faComSegredoIlegivelRecusa(): void
+    {
+        $user = new User(['tfa_secret' => str_repeat('ab', 60)], ['useSetters' => false]);
+
+        $this->assertFalse($user->valida2fa('123456'));
+    }
 }

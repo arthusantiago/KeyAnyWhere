@@ -219,7 +219,7 @@ class EntradasTable extends Table
             ->all();
         foreach ($entradas as $entrada) {
             if ($entrada instanceof Entrada) {
-                $titulos[] = ['id' => $entrada->id, 'titulo' => $entrada->tituloDescrip()];
+                $titulos[] = ['id' => $entrada->id, 'titulo' => $entrada->tituloExibicao()];
             }
         }
         unset($entradas);

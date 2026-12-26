@@ -3,6 +3,7 @@ declare(strict_types=1);
 
 namespace App\Controller;
 
+use App\Criptografia\DescriptografiaException;
 use App\Service\VerificadorSenhaInseguraInterface;
 use Cake\Event\EventInterface;
 use Cake\Routing\Router;
@@ -16,6 +17,8 @@ use function Cake\I18n\__;
  */
 class EntradasController extends AppController
 {
+    use DadoIlegivelTrait;
+
     private string $contentType = 'application/json; charset=UTF-8';
     private string $msgHttpCode400 = 'Dados invalidos enviados ao servidor';
 
@@ -72,6 +75,17 @@ class EntradasController extends AppController
     public function edit(?string $id)
     {
         $entrada = $this->Entradas->get($id, contain: ['Categorias']);
+        $ilegiveis = $entrada->camposIlegiveis();
+        if ($ilegiveis !== []) {
+            $this->recusaEdicaoIlegivel('entrada', $entrada->id, $ilegiveis);
+
+            return $this->redirect([
+                'controller' => 'Categorias',
+                'action' => 'listagemEntradas',
+                $entrada->categoria_id,
+            ]);
+        }
+
         if ($this->request->is(['patch', 'post', 'put'])) {
             $entrada = $this->Entradas->patchEntity($entrada, $this->request->getData());
             if ($this->Entradas->save($entrada)) {
@@ -135,15 +149,24 @@ class EntradasController extends AppController
 
         $entrada = $this->Entradas->get($request['id']);
 
-        if ($request['type'] == 'password') {
-            $response['data'] = $entrada->passwordDescrip();
-        } elseif ($request['type'] == 'user') {
-            $response['data'] = $entrada->usernameDescrip();
+        $tipo = $request['type'];
+
+        try {
+            $dado = $tipo === 'password' ? $entrada->passwordDescrip() : $entrada->usernameDescrip();
+        } catch (DescriptografiaException) {
+            $this->registraDadoIlegivel('entrada', $entrada->id, [$tipo]);
+
+            return $this->response
+                ->withType($this->contentType)
+                ->withStatus(422)
+                ->withStringBody((string)json_encode([
+                    'mensagem' => __('Não foi possível ler este dado. Avise o administrador do sistema.'),
+                ]));
         }
 
         return $this->response
             ->withType($this->contentType)
-            ->withStringBody(json_encode($response));
+            ->withStringBody((string)json_encode(['data' => $dado]));
     }
 
     /**
@@ -177,7 +200,11 @@ class EntradasController extends AppController
             ->select(['id','titulo']);
 
         $resultado = [];
+        /** @var \App\Model\Entity\Entrada $entrada */
         foreach ($query as $entrada) {
+            if ($entrada->camposIlegiveis() !== []) {
+                continue;
+            }
             $texto = $entrada->tituloDescrip();
 
             if (str_contains(strtolower($texto), $request['stringBusca'])) {

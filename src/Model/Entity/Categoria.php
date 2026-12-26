@@ -19,6 +19,8 @@ use Cake\ORM\Entity;
  */
 class Categoria extends Entity
 {
+    use CamposCriptografadosTrait;
+
     /**
      * Fields that can be mass assigned using newEntity() or patchEntity().
      *
@@ -57,7 +59,7 @@ class Categoria extends Entity
      */
     public function nomeDescrip(): string
     {
-        return Criptografia::descriptografar($this->nome);
+        return $this->descriptografaCampo('nome');
     }
 
     /**
@@ -69,32 +71,30 @@ class Categoria extends Entity
      */
     public function nomeEncurtado(int $tamanho = 35): string
     {
-        $nomeDescrip = $this->nomeDescrip();
+        $nome = $this->nomeExibicao();
 
-        if (strlen($nomeDescrip) > $tamanho) {
-            $nomeDescrip = substr($nomeDescrip, 0, $tamanho) . ' ...';
+        if (strlen($nome) > $tamanho) {
+            $nome = substr($nome, 0, $tamanho) . ' ...';
         }
 
-        return $nomeDescrip;
+        return $nome;
     }
 
     /**
-     * Ver Entrada::isModified() — mesmo ajuste, necessário porque 'nome'
-     * também é criptografado com nonce aleatório a cada save.
+     * O nome para uma listagem.
      *
-     * @param string $field
-     * @param mixed $value
-     * @return bool
+     * @return string
      */
-    protected function isModified(string $field, mixed $value): bool
+    public function nomeExibicao(): string
     {
-        if ($field === 'nome' && is_string($value)) {
-            $atual = $this->get('nome');
-            if (is_string($atual) && Criptografia::descriptografar($atual) === $value) {
-                return false;
-            }
-        }
+        return $this->exibeCampo('nome');
+    }
 
-        return parent::isModified($field, $value);
+    /**
+     * @inheritDoc
+     */
+    protected static function camposCriptografados(): array
+    {
+        return ['nome'];
     }
 }

@@ -4,7 +4,10 @@ declare(strict_types=1);
 namespace App\Test\TestCase\Criptografia;
 
 use App\Criptografia\Criptografia;
+use App\Criptografia\DescriptografiaException;
 use Cake\TestSuite\TestCase;
+use PHPUnit\Framework\Attributes\DataProvider;
+use function Cake\Core\env;
 
 /**
  * App\Criptografia\Criptografia Test Case
@@ -186,73 +189,82 @@ class CriptografiaTest extends TestCase
     }
 
     /**
-     * Test descriptografar - Invalid hex string returns error message
+     * Dados que não podem ser descriptografados.
      *
-     * @return void
+     * @return array<string, array{string}>
      */
-    public function testDescriptografarInvalidHexString(): void
+    public static function dadosIlegiveisProvider(): array
     {
-        $invalidHex = 'not_a_valid_hex_string!@#$';
-        $decrypted = Criptografia::descriptografar($invalidHex);
-
-        $this->assertIsString($decrypted);
-        $this->assertStringContainsString('Erro ao obter as informações', $decrypted);
+        return [
+            'hexadecimal inválido' => ['not_a_valid_hex_string!@#$'],
+            'vazio' => [''],
+            'menor que o nonce' => ['abcdef0123'],
+            'só o nonce' => [str_repeat('ab', SODIUM_CRYPTO_SECRETBOX_NONCEBYTES)],
+            'não cifrado com esta chave' => [str_repeat('ab', 60)],
+        ];
     }
 
     /**
-     * Test descriptografar - Tampered ciphertext returns error message
+     * O erro é uma exceção, nunca um texto: quem chama não tem como confundi-lo com o dado.
      *
+     * @param string $dado
      * @return void
      */
-    public function testDescriptografarTamperedCiphertext(): void
+    #[DataProvider('dadosIlegiveisProvider')]
+    public function testDescriptografarDadoIlegivelLancaExcecao(string $dado): void
     {
-        $plainText = 'Original text';
-        $encrypted = Criptografia::criptografar($plainText);
+        $this->expectException(DescriptografiaException::class);
+        $this->expectExceptionMessage('Não foi possível descriptografar o dado');
 
-        // Tamper with the encrypted text by changing some hex characters
-        $tamperedHex = substr($encrypted, 0, -10) . '0000000000';
-        $decrypted = Criptografia::descriptografar($tamperedHex);
-
-        $this->assertIsString($decrypted);
-        $this->assertStringContainsString('Não foi possivel descriptografar', $decrypted);
+        Criptografia::descriptografar($dado);
     }
 
     /**
-     * Test descriptografar - Empty encrypted string returns error message
+     * Um dado adulterado é recusado.
      *
      * @return void
      */
-    public function testDescriptografarEmptyEncryptedString(): void
+    public function testDescriptografarDadoAdulterado(): void
     {
-        $decrypted = Criptografia::descriptografar('');
+        $cifrado = Criptografia::criptografar('Original text');
+        $adulterado = substr($cifrado, 0, -2) . (str_ends_with($cifrado, '00') ? '11' : '00');
 
-        $this->assertIsString($decrypted);
-        // Should contain error related to decryption
-        $this->assertTrue(
-            str_contains($decrypted, 'Erro') || str_contains($decrypted, 'Não foi possivel'),
-            'Should return error message',
-        );
+        $this->expectException(DescriptografiaException::class);
+
+        Criptografia::descriptografar($adulterado);
     }
 
     /**
-     * Test descriptografar - Too short encrypted string returns error message
+     * @param string $chave
+     * @return void
+     */
+    private function defineChave(string $chave): void
+    {
+        $_ENV['KEY_CRIPTOGRAFIC'] = $_SERVER['KEY_CRIPTOGRAFIC'] = $chave;
+        putenv('KEY_CRIPTOGRAFIC=' . $chave);
+    }
+
+    /**
+     * Sem a chave (ou com uma malformada), a exceção aponta a variável, sem mostrar o valor.
      *
      * @return void
      */
-    public function testDescriptografarTooShortEncryptedString(): void
+    public function testDescriptografarSemChaveValida(): void
     {
-        $encrypted = Criptografia::criptografar('text');
-        // Remove too many characters to make it shorter than nonce length
-        $tooShort = substr($encrypted, 0, 10);
+        $cifrado = Criptografia::criptografar('texto');
+        $chave = (string)env('KEY_CRIPTOGRAFIC');
 
-        $decrypted = Criptografia::descriptografar($tooShort);
-
-        $this->assertIsString($decrypted);
-        // Should contain error message about decryption
-        $this->assertTrue(
-            str_contains($decrypted, 'Erro') || str_contains($decrypted, 'Não foi possivel'),
-            'Should return error message',
-        );
+        foreach (['', 'abcd', 'chave-invalida'] as $invalida) {
+            try {
+                $this->defineChave($invalida);
+                Criptografia::descriptografar($cifrado);
+                $this->fail('Devia lançar exceção');
+            } catch (DescriptografiaException $ex) {
+                $this->assertSame('KEY_CRIPTOGRAFIC ausente ou inválida.', $ex->getMessage());
+            } finally {
+                $this->defineChave($chave);
+            }
+        }
     }
 
     /**

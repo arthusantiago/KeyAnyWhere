@@ -309,4 +309,49 @@ class CategoriasControllerTest extends TestCase
         $this->assertInstanceOf(Auditoria::class, $registro);
         $this->assertSame('criacao', $registro->acao);
     }
+
+    /**
+     * Um nome de categoria ilegível não derruba as telas que o mostram (o menu aparece em todas) nem vira o
+     * valor do formulário de edição.
+     *
+     * @return void
+     */
+    public function testCategoriaComNomeIlegivel(): void
+    {
+        $categorias = $this->getTableLocator()->get('Categorias');
+        $ilegivel = str_repeat('ab', 60);
+        $categorias->updateAll(['nome' => $ilegivel], ['id' => 1]);
+        $this->loginAsUser();
+
+        foreach (['/categorias', '/categorias/listagem-entradas/1', '/entradas/add', '/entradas/edit/1'] as $url) {
+            $this->get($url);
+            $this->assertResponseOk($url);
+            $this->assertResponseContains('(dado ilegível)', $url);
+        }
+
+        $this->get('/categorias/edit/1');
+        $this->assertRedirect(['action' => 'index']);
+
+        $this->post('/categorias/edit/1', ['nome' => 'Nome novo']);
+        $this->assertRedirect(['action' => 'index']);
+        $this->assertSame($ilegivel, $categorias->get(1)->get('nome'));
+    }
+
+    /**
+     * Entradas ilegíveis aparecem na listagem, marcadas e sem link; as ações continuam disponíveis.
+     *
+     * @return void
+     */
+    public function testListagemEntradasComDadoIlegivel(): void
+    {
+        $this->getTableLocator()->get('Entradas')
+            ->updateAll(['titulo' => str_repeat('ab', 60), 'link' => str_repeat('ab', 60)], ['id' => 1]);
+        $this->loginAsUser();
+
+        $this->get('/categorias/listagem-entradas/1');
+
+        $this->assertResponseOk();
+        $this->assertResponseContains('<td>(dado ilegível)</td>');
+        $this->assertResponseNotContains('descriptografar');
+    }
 }

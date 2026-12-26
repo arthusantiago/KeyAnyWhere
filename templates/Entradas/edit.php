@@ -96,7 +96,7 @@
     <select class="form-select inputs" id="categoria_id" name="categoria_id" required>
       <option value="" disabled selected><?= __('Escolha a categoria') ?></option>
       <?php foreach ($categorias as $categoria): ?>
-        <option value="<?= $categoria->id ?>" <?= $categoria->id == $entrada->categoria_id ? 'selected' : '' ?>><?= h($categoria->nomeDescrip()) ?></option>
+        <option value="<?= $categoria->id ?>" <?= $categoria->id == $entrada->categoria_id ? 'selected' : '' ?>><?= h($categoria->nomeExibicao()) ?></option>
       <?php endforeach ?>
     </select>
   </div>
