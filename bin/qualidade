@@ -194,8 +194,21 @@ $metricas['complexidade'] = [
 ];
 
 // --- Coesão e tamanho de classe, indicador de SRP (PHPMD) ---------------------------------------
-rodar(sprintf('%sphpmd %s json %s --reportfile %s', $bin, $listaFontes, escapeshellarg($config['phpmd']), "$temp/phpmd.json"));
-$phpmd = json_decode((string)@file_get_contents("$temp/phpmd.json"), true) ?: ['files' => []];
+// Linha de comando do PHPMD 3: as fontes vão separadas por espaço.
+[$codigo, $saida] = rodar(sprintf(
+    '%sphpmd analyze %s --format json --ruleset %s --reportfile-json %s --no-progress',
+    $bin,
+    str_replace(',', ' ', $listaFontes),
+    escapeshellarg($config['phpmd']),
+    "$temp/phpmd.json",
+));
+$phpmd = json_decode((string)@file_get_contents("$temp/phpmd.json"), true);
+// Sem o relatório, o PHPMD não rodou: reprova o portão, em vez de contar 0 violações.
+$phpmdRodou = is_array($phpmd) && isset($phpmd['files']) && in_array($codigo, [0, 2], true);
+if (!$phpmdRodou) {
+    fwrite(STDERR, "O PHPMD não rodou (código {$codigo}):\n{$saida}\n");
+    $phpmd = ['files' => []];
+}
 // Com phpmd.baseline.xml ao lado do ruleset, o PHPMD só relata as violações novas; as do
 // baseline são dívida: entram na nota (a classe conta como violada) e não podem crescer.
 $violacoes = 0;
@@ -218,11 +231,11 @@ $excecoes = 0;
 foreach ($arquivos as $arquivo) {
     $excecoes += substr_count((string)file_get_contents($arquivo), '@SuppressWarnings("PHPMD.');
 }
-$portoes['PHPMD sem violação'] = $violacoes === 0;
+$portoes['PHPMD sem violação'] = $phpmdRodou && $violacoes === 0;
 $metricas['coesao'] = [
     'titulo' => 'Coesão e tamanho (SRP, PHPMD)',
-    'nota' => percentual(count($classes) - count($comViolacao), count($classes)),
-    'detalhe' => sprintf(
+    'nota' => $phpmdRodou ? percentual(count($classes) - count($comViolacao), count($classes)) : 0.0,
+    'detalhe' => !$phpmdRodou ? 'PHPMD não rodou' : sprintf(
         '%d violações novas e %d no baseline, em %d de %d classes; %d exceções justificadas (@SuppressWarnings)',
         $violacoes,
         $dividaPhpmd,
