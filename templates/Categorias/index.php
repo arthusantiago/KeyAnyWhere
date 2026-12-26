@@ -25,7 +25,7 @@
             <tr class="text-center">
                 <td>
                     <a class="link-primary" href="<?=$this->Url->build(['controller' => 'Categorias', 'action' => 'listagemEntradas', $categoria->id])?>">
-                        <?=h($categoria->nomeDescrip())?>
+                        <?=h($categoria->nomeExibicao())?>
                     </a>
                 </td>
                 <td>

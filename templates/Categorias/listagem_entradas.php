@@ -11,7 +11,7 @@
 
 <div class="row">
     <div class="col-sm mb-3">
-        <span class="titulo"><?=h($categoria->nomeDescrip())?></span>
+        <span class="titulo"><?=h($categoria->nomeExibicao())?></span>
     </div>
     <div class="col-sm mb-3 text-end">
         <?=$this->element('Diversos/btnNovo', ['parametros' => ['controller' => 'entradas', 'texto' => 'Entrada', '?' => ['categoria' => $categoria->id]]])?>
@@ -29,12 +29,12 @@
         <tbody>
             <?php foreach ($entradas as $entrada): ?>
                 <tr class="text-center">
-                    <?php if (empty($entrada->linkDescrip())): ?>
-                        <td><?=h($entrada->tituloDescrip())?></td>
+                    <?php if (empty($entrada->linkExibicao())): ?>
+                        <td><?=h($entrada->tituloExibicao())?></td>
                     <?php else: ?>
                         <td>
-                            <a href="<?=h($entrada->linkDescrip())?>" target="_blank" class="text-decoration-none">
-                                <?=h($entrada->tituloDescrip())?>
+                            <a href="<?=h($entrada->linkExibicao())?>" target="_blank" class="text-decoration-none">
+                                <?=h($entrada->tituloExibicao())?>
                             </a>
                         </td>
                     <?php endif; ?>

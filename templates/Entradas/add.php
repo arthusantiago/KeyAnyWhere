@@ -77,7 +77,7 @@
       <option value="" disabled selected><?= __('Escolha a categoria') ?></option>
       <?php foreach ($categorias as $categoria): ?>
         <option value="<?= $categoria->id ?>" <?= $categoria->id === $categoria_selecionada ? 'selected' : '' ?>>
-          <?= h($categoria->nomeDescrip()) ?>
+          <?= h($categoria->nomeExibicao()) ?>
         </option>
       <?php endforeach ?>
     </select>

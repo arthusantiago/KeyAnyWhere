@@ -5,7 +5,9 @@ namespace App\Model\Entity;
 
 use App\Application;
 use App\Criptografia\Criptografia;
+use App\Criptografia\DescriptografiaException;
 use Authentication\PasswordHasher\DefaultPasswordHasher;
+use Cake\Log\Log;
 use Cake\ORM\Entity;
 use PragmaRX\Google2FA\Google2FA;
 use function Cake\Core\env;
@@ -145,6 +147,8 @@ class User extends Entity
      * detectado por `debug` e pelo config/.env, que uma instalação de produção copiada dos exemplos
      * também pode ter, e aí qualquer código passaria.
      *
+     * Com o segredo ilegível, nenhum código é aceito: o administrador gera um QR Code novo.
+     *
      * @param string $secret
      * @return bool
      */
@@ -154,7 +158,15 @@ class User extends Entity
             return true;
         }
 
-        return (new Google2FA())->verifyKey($this->descripSecret2FA(), $secret);
+        try {
+            $segredo = $this->descripSecret2FA();
+        } catch (DescriptografiaException $ex) {
+            Log::error('Segredo do 2FA ilegível', ['id_entidade' => $this->id, 'motivo' => $ex->getMessage()]);
+
+            return false;
+        }
+
+        return (new Google2FA())->verifyKey($segredo, $secret);
     }
 
     /**

@@ -96,8 +96,9 @@ class CategoriasTable extends Table
             ->toArray();
         $novaOrdenacao = [];
 
+        /** @var \App\Model\Entity\Categoria $categoria */
         foreach ($categorias as $categoria) {
-            $novaOrdenacao[] = $categoria->nomeDescrip() . '-' . $categoria->id;
+            $novaOrdenacao[] = $categoria->nomeExibicao() . '-' . $categoria->id;
             unset($categoria);
         }
         unset($categorias);

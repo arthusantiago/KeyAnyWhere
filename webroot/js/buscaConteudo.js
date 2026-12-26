@@ -350,6 +350,13 @@ let findUserPass = async function (event) {
 				try {
 					const response = await factoryRequest(urlParaBusca, {'body': JSON.stringify(body)});
 
+					if (response.status === 422) {
+						// O servidor não conseguiu descriptografar o dado e manda a mensagem pronta.
+						const ilegivel = new Error((await response.json()).mensagem);
+						ilegivel.name = 'DadoIlegivel';
+						throw ilegivel;
+					}
+
 					if (!response.ok) {
 						throw new Error(`${response.status} - ${response.statusText}`);
 					}
@@ -406,7 +413,7 @@ let findUserPass = async function (event) {
         }
     } catch (error) {
 		restaurarBotao();
-		if (error.name === 'DadoNaoCadastrado') {
+		if (error.name === 'DadoNaoCadastrado' || error.name === 'DadoIlegivel') {
 			alert(error.message);
 			return;
 		}

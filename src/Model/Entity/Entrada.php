@@ -25,6 +25,8 @@ use Cake\ORM\Entity;
  */
 class Entrada extends Entity
 {
+    use CamposCriptografadosTrait;
+
     /**
      * Fields that can be mass assigned using newEntity() or patchEntity().
      *
@@ -65,7 +67,7 @@ class Entrada extends Entity
      */
     public function linkEncurtado(int $tamanho = 70): string
     {
-        return substr(Criptografia::descriptografar($this->link), 0, $tamanho);
+        return substr($this->linkDescrip(), 0, $tamanho);
     }
 
     /**
@@ -89,7 +91,7 @@ class Entrada extends Entity
      */
     public function passwordDescrip(): string
     {
-        return Criptografia::descriptografar($this->password);
+        return $this->descriptografaCampo('password');
     }
 
     /**
@@ -113,7 +115,7 @@ class Entrada extends Entity
      */
     public function usernameDescrip(): string
     {
-        return Criptografia::descriptografar($this->username);
+        return $this->descriptografaCampo('username');
     }
 
     /**
@@ -137,7 +139,7 @@ class Entrada extends Entity
      */
     public function tituloDescrip(): string
     {
-        return Criptografia::descriptografar($this->titulo);
+        return $this->descriptografaCampo('titulo');
     }
 
     /**
@@ -161,7 +163,7 @@ class Entrada extends Entity
      */
     public function linkDescrip(): string
     {
-        return Criptografia::descriptografar($this->link);
+        return $this->descriptografaCampo('link');
     }
 
     /**
@@ -185,30 +187,34 @@ class Entrada extends Entity
      */
     public function anotacoesDescrip(): string
     {
-        return Criptografia::descriptografar($this->anotacoes);
+        return $this->descriptografaCampo('anotacoes');
     }
 
     /**
-     * Campos criptografados usam um nonce aleatório a cada save, então o
-     * ciphertext muda mesmo quando o texto puro é o mesmo. Sem esse ajuste,
-     * o isModified() padrão compararia texto puro recebido com o ciphertext
-     * atual, sempre diferentes, e marcaria o campo como sujo mesmo sem
-     * mudança real (o formulário de edição reenvia todos os campos, e o diff
-     * salvo na auditoria listaria campos que não mudaram).
+     * O título para uma listagem.
      *
-     * @param string $field
-     * @param mixed $value
-     * @return bool
+     * @return string
      */
-    protected function isModified(string $field, mixed $value): bool
+    public function tituloExibicao(): string
     {
-        if (in_array($field, ['titulo', 'username', 'password', 'link', 'anotacoes'], true) && is_string($value)) {
-            $atual = $this->get($field);
-            if (is_string($atual) && Criptografia::descriptografar($atual) === $value) {
-                return false;
-            }
-        }
+        return $this->exibeCampo('titulo');
+    }
 
-        return parent::isModified($field, $value);
+    /**
+     * O link para uma listagem; vazio se não há link ou se ele está ilegível.
+     *
+     * @return string
+     */
+    public function linkExibicao(): string
+    {
+        return $this->leCampo('link') ?? '';
+    }
+
+    /**
+     * @inheritDoc
+     */
+    protected static function camposCriptografados(): array
+    {
+        return ['titulo', 'username', 'password', 'link', 'anotacoes'];
     }
 }

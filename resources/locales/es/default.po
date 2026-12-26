@@ -491,3 +491,13 @@ msgstr "IP"
 
 msgid "A configuração inicial não foi autorizada. Abra /users/config-inicial?token=<token>, com o token definido em CONFIG_INICIAL_TOKEN no servidor (mínimo de 32 caracteres)."
 msgstr "La configuración inicial no fue autorizada. Abra /users/config-inicial?token=<token>, con el token definido en CONFIG_INICIAL_TOKEN en el servidor (mínimo de 32 caracteres)."
+
+##################### Dado ilegível #####################
+msgid "(dado ilegível)"
+msgstr "(dato ilegible)"
+
+msgid "Não foi possível ler este dado. Avise o administrador do sistema."
+msgstr "No fue posible leer este dato. Avise al administrador del sistema."
+
+msgid "Não foi possível ler os dados guardados, e por isso a edição não abriu. Nada foi alterado. Avise o administrador do sistema."
+msgstr "No fue posible leer los datos guardados, y por eso la edición no se abrió. No se modificó nada. Avise al administrador del sistema."

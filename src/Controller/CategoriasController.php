@@ -13,6 +13,8 @@ use Cake\Event\EventInterface;
  */
 class CategoriasController extends AppController
 {
+    use DadoIlegivelTrait;
+
     /**
      * beforeFilter callback.
      *
@@ -92,6 +94,12 @@ class CategoriasController extends AppController
     public function edit(string $id)
     {
         $categoria = $this->Categorias->get($id);
+        $ilegiveis = $categoria->camposIlegiveis();
+        if ($ilegiveis !== []) {
+            $this->recusaEdicaoIlegivel('categoria', $categoria->id, $ilegiveis);
+
+            return $this->redirect(['action' => 'index']);
+        }
 
         if ($this->request->is(['patch', 'post', 'put'])) {
             $categoria = $this->Categorias->patchEntity($categoria, $this->request->getData());
