@@ -440,7 +440,7 @@ class UsersController extends AppController
                     'notice',
                     Seguranca::LOGIN_CREDENCIAL_INVALIDA,
                     'Durante o login o usuário errou o usuário ou a senha',
-                    ['email' => $this->request->getData('email')],
+                    $this->Users->identificacaoDoLogin($this->request->getData('email')),
                 );
             }
         }
@@ -467,7 +467,7 @@ class UsersController extends AppController
                 'notice',
                 Seguranca::LOGIN_2FA_INVALIDO,
                 'Durante o login o usuário errou o código do 2FA',
-                ['email' => $this->request->getData('email')],
+                $this->Users->identificacaoDoLogin($this->request->getData('email')),
             );
         }
 

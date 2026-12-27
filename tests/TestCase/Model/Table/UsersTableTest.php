@@ -325,4 +325,22 @@ class UsersTableTest extends TestCase
         $this->assertArrayHasKey('integer', $erros['idUser']);
         $this->assertArrayHasKey('boolean', $erros['novoQrCode']);
     }
+
+    /**
+     * A tentativa de login identificada sem o e-mail: o hash dele e a conta, se existir.
+     *
+     * @return void
+     */
+    public function testIdentificacaoDoLogin(): void
+    {
+        $email = 'usuario.fixture@example.com';
+
+        $this->assertSame(
+            ['email_hash' => hash('sha256', $email), 'conta_id' => 1],
+            $this->Users->identificacaoDoLogin('  Usuario.Fixture@example.com '),
+        );
+        $this->assertNull($this->Users->identificacaoDoLogin('ninguem@example.com')['conta_id']);
+        $this->assertSame(['email_hash' => null, 'conta_id' => null], $this->Users->identificacaoDoLogin(['x']));
+        $this->assertSame(['email_hash' => null, 'conta_id' => null], $this->Users->identificacaoDoLogin(' '));
+    }
 }

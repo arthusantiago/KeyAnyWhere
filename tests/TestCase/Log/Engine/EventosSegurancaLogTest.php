@@ -64,16 +64,16 @@ class EventosSegurancaLogTest extends TestCase
     }
 
     /**
-     * No login (sem usuário logado), a conta afetada é a dona do e-mail digitado; o e-mail não é gravado.
+     * No login (sem usuário logado), a conta afetada é a do `conta_id` do evento.
      *
      * @return void
      */
-    public function testLoginErradoGravaAContaDoEmailDigitado(): void
+    public function testLoginErradoGravaAContaDoEvento(): void
     {
         $this->requisicao();
 
         Seguranca::registrar('notice', Seguranca::LOGIN_CREDENCIAL_INVALIDA, 'Senha errada', [
-            'email' => 'USUARIO.FIXTURE@example.com',
+            'conta_id' => 1,
         ]);
 
         $eventos = $this->eventos();
@@ -87,7 +87,7 @@ class EventosSegurancaLogTest extends TestCase
     }
 
     /**
-     * E-mail que não existe: o evento é gravado sem conta.
+     * E-mail que não é de nenhuma conta: o evento é gravado sem ela.
      *
      * @return void
      */
@@ -96,7 +96,7 @@ class EventosSegurancaLogTest extends TestCase
         $this->requisicao();
 
         Seguranca::registrar('notice', Seguranca::LOGIN_CREDENCIAL_INVALIDA, 'Senha errada', [
-            'email' => 'ninguem@example.com',
+            'conta_id' => null,
         ]);
 
         $eventos = $this->eventos();
