@@ -4,7 +4,6 @@ declare(strict_types=1);
 namespace App\Log\Engine;
 
 use App\Model\Table\EventosSegurancaTable;
-use App\Model\Table\UsersTable;
 use Authentication\IdentityInterface;
 use Cake\Http\ServerRequest;
 use Cake\Log\Engine\BaseLog;
@@ -18,8 +17,8 @@ use Throwable;
  * Engine de log do escopo `seguranca` que grava cada evento na tabela `eventos_seguranca`, para a tela
  * "Eventos de segurança" (registrado no config/bootstrap.php, ao lado do arquivo `seguranca.log`).
  *
- * A conta afetada é a do usuário logado; no login (sem usuário), a dona do e-mail digitado, se ele
- * existir. O e-mail em si não é gravado. Uma falha aqui nunca interrompe a requisição: vira
+ * A conta afetada é a do usuário logado; no login (sem usuário), a do `conta_id` do evento
+ * (UsersTable::identificacaoDoLogin()). O e-mail digitado não é gravado. Uma falha aqui nunca interrompe a requisição: vira
  * `Log::error` (sem escopo, para não voltar a este engine).
  */
 class EventosSegurancaLog extends BaseLog
@@ -69,17 +68,8 @@ class EventosSegurancaLog extends BaseLog
             return is_numeric($id) ? (int)$id : null;
         }
 
-        $email = $context['email'] ?? null;
-        if (!is_string($email) || $email === '') {
-            return null;
-        }
+        $conta = $context['conta_id'] ?? null;
 
-        $usuario = $this->fetchTable(UsersTable::class)
-            ->find()
-            ->select(['id'])
-            ->where(['email' => strtolower($email)])
-            ->first();
-
-        return $usuario?->get('id');
+        return is_int($conta) ? $conta : null;
     }
 }

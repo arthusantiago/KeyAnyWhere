@@ -11,7 +11,7 @@ use Cake\Log\Log;
  *
  * Substitui o antigo catálogo de eventos (GerenciadorEventos/Evento/EventosComplexos e a tabela `logs`, removida).
  * Cada linha tem o nome do evento entre colchetes no começo da mensagem e também no contexto (`evento`),
- * para filtrar e alertar pelo campo, sem depender do texto. Os dados variáveis (e-mail digitado, campo)
+ * para filtrar e alertar pelo campo, sem depender do texto. Os dados variáveis (hash do e-mail digitado, campo)
  * vão no contexto, não na mensagem. IP, rota e usuário entram sozinhos no bloco `requisicao` do
  * JsonFormatter.
  *

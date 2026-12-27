@@ -1518,8 +1518,8 @@ class UsersControllerTest extends TestCase
     }
 
     /**
-     * Login com senha errada registra `login_credencial_invalida` no escopo `seguranca`, com o e-mail
-     * digitado no contexto (não na mensagem).
+     * Login com senha errada registra `login_credencial_invalida` no escopo `seguranca`, com a conta e
+     * o hash do e-mail digitado: o e-mail em si (dado pessoal) não vai para o log.
      *
      * @return void
      */
@@ -1535,8 +1535,9 @@ class UsersControllerTest extends TestCase
 
         $linha = $this->logSeguranca(Seguranca::LOGIN_CREDENCIAL_INVALIDA);
         $this->assertSame('notice', $linha['nivel']);
-        $this->assertSame($credenciais['email'], $linha['contexto']['email']);
-        $this->assertStringNotContainsString($credenciais['email'], $linha['mensagem']);
+        $this->assertStringNotContainsString($credenciais['email'], (string)json_encode($linha));
+        $this->assertSame(hash('sha256', $credenciais['email']), $linha['contexto']['email_hash']);
+        $this->assertIsInt($linha['contexto']['conta_id']);
     }
 
     /**
@@ -1562,6 +1563,8 @@ class UsersControllerTest extends TestCase
 
         $linha = $this->logSeguranca(Seguranca::LOGIN_2FA_INVALIDO);
         $this->assertSame('notice', $linha['nivel']);
+        $this->assertStringNotContainsString($credenciais['email'], (string)json_encode($linha));
+        $this->assertIsInt($linha['contexto']['conta_id']);
     }
 
     /**
