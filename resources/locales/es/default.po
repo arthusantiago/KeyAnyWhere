@@ -581,8 +581,8 @@ msgstr "El enlace vale por 1 hora y solo puede usarse una vez. El inicio de sesi
 msgid "Se você não fez este pedido, ignore este e-mail: sua senha continua a mesma."
 msgstr "Si usted no hizo esta solicitud, ignore este correo electrónico: su contraseña sigue siendo la misma."
 
-msgid "A senha da sua conta no KeyAnyWhere foi alterada pela recuperação de senha, e todas as suas sessões foram encerradas."
-msgstr "La contraseña de su cuenta en KeyAnyWhere fue modificada por la recuperación de contraseña, y todas sus sesiones fueron cerradas."
+msgid "A senha da sua conta no KeyAnyWhere foi alterada, e todas as suas sessões foram encerradas."
+msgstr "La contraseña de su cuenta en KeyAnyWhere fue modificada, y todas sus sesiones fueron cerradas."
 
 msgid "Se não foi você, avise o administrador do sistema agora mesmo."
 msgstr "Si no fue usted, avise al administrador del sistema de inmediato."

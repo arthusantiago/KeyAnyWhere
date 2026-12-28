@@ -37,7 +37,7 @@ interface EnviadorRecuperacaoSenhaInterface
     public function enviarRecuperacao(User $user): bool;
 
     /**
-     * Avisa a pessoa de que a senha dela foi trocada pela recuperação.
+     * Avisa a pessoa de que a senha dela foi trocada, por qualquer caminho.
      *
      * @param \App\Model\Entity\User $user
      * @return bool
