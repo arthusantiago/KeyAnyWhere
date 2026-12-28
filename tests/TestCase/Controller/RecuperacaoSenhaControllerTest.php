@@ -43,8 +43,6 @@ class RecuperacaoSenhaControllerTest extends TestCase
 
     private const EMAIL = 'usuario.fixture@example.com';
 
-    private const SENHA_ANTIGA = 'SenhaFixture123!@#';
-
     /**
      * @var array<string>
      */
@@ -58,6 +56,8 @@ class RecuperacaoSenhaControllerTest extends TestCase
     ];
 
     private EnviadorRecuperacaoSenhaInterface $enviador;
+
+    private string $credencialInicial;
 
     /**
      * O que o enviador de teste recebeu: `recuperacao:<id>` e `aviso:<id>`.
@@ -75,6 +75,11 @@ class RecuperacaoSenhaControllerTest extends TestCase
         $this->enableSecurityToken();
         $this->envios = new ArrayObject();
         $this->usarEnviador(true);
+        $this->credencialInicial = self::novaSenha();
+        $this->users()->updateAll(
+            ['password' => password_hash($this->credencialInicial, PASSWORD_BCRYPT)],
+            ['id' => 1],
+        );
     }
 
     /**
@@ -474,7 +479,7 @@ class RecuperacaoSenhaControllerTest extends TestCase
             $this->post('/users/redefinir-senha', ['password' => self::novaSenha()]);
             $this->assertRedirect('/users/esqueci-senha');
         }
-        $this->assertTrue($this->senhaAtualEh(self::SENHA_ANTIGA));
+        $this->assertTrue($this->senhaAtualEh($this->credencialInicial));
     }
 
     /**
@@ -568,7 +573,7 @@ class RecuperacaoSenhaControllerTest extends TestCase
         $this->assertResponseContains('<li>');
         $this->assertResponseContains('name="password"');
         $this->assertNotNull($this->links()->validarToken($token));
-        $this->assertTrue($this->senhaAtualEh(self::SENHA_ANTIGA));
+        $this->assertTrue($this->senhaAtualEh($this->credencialInicial));
         $this->terminarRequisicao();
         $this->assertCount(0, $this->envios);
     }
@@ -626,7 +631,7 @@ class RecuperacaoSenhaControllerTest extends TestCase
         $this->abrirLinkNaSessao($token);
         $this->post('/users/redefinir-senha', ['password' => self::novaSenha()]);
         $this->assertRedirect('/users/login');
-        $this->assertTrue($this->senhaAtualEh(self::SENHA_ANTIGA));
+        $this->assertTrue($this->senhaAtualEh($this->credencialInicial));
     }
 
     /**
@@ -659,7 +664,7 @@ class RecuperacaoSenhaControllerTest extends TestCase
         $outra = $this->users()->newEntity([
             'username' => 'outra.pessoa',
             'email' => 'outra@example.com',
-            'password' => self::SENHA_ANTIGA,
+            'password' => $this->credencialInicial,
         ]);
         $outra->tfa_secret = 'SEGREDOTESTEFAKE234567';
         $this->users()->saveOrFail($outra);
@@ -672,7 +677,7 @@ class RecuperacaoSenhaControllerTest extends TestCase
 
         $this->assertRedirect('/users/login');
         $this->assertTrue(password_verify($senha, $this->users()->get($outra->id)->password));
-        $this->assertTrue($this->senhaAtualEh(self::SENHA_ANTIGA));
+        $this->assertTrue($this->senhaAtualEh($this->credencialInicial));
         $this->assertNotNull($this->links()->validarToken($doPrimeiro));
         $this->terminarRequisicao();
         $this->assertSame(['aviso:' . $outra->id], $this->envios->getArrayCopy());
@@ -703,6 +708,6 @@ class RecuperacaoSenhaControllerTest extends TestCase
         $this->assertResponseCode(405);
         $this->put('/users/esqueci-senha', ['email' => self::EMAIL]);
         $this->assertResponseCode(405);
-        $this->assertTrue($this->senhaAtualEh(self::SENHA_ANTIGA));
+        $this->assertTrue($this->senhaAtualEh($this->credencialInicial));
     }
 }
