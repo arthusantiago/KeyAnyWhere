@@ -82,7 +82,7 @@ class LimiteLoginTest extends TestCase
     public function testSenhasErradasBloqueiamAConta(): void
     {
         for ($i = 1; $i <= 10; $i++) {
-            $this->entrar(senha: 'errada', ip: '203.0.113.' . $i);
+            $this->entrar(senha: self::senhaErrada(), ip: '203.0.113.' . $i);
             $this->assertRecusado();
         }
 
@@ -119,7 +119,7 @@ class LimiteLoginTest extends TestCase
     public function testVariacoesDoEmailContamJuntas(): void
     {
         for ($i = 1; $i <= 10; $i++) {
-            $this->entrar(email: $i % 2 ? ' ' . strtoupper(self::EMAIL) : self::EMAIL . ' ', senha: 'errada');
+            $this->entrar(email: $i % 2 ? ' ' . strtoupper(self::EMAIL) : self::EMAIL . ' ', senha: self::senhaErrada());
         }
 
         $this->entrar();
@@ -134,7 +134,7 @@ class LimiteLoginTest extends TestCase
         $inicio = new DateTime();
         DateTime::setTestNow($inicio);
         for ($i = 1; $i <= 10; $i++) {
-            $this->entrar(senha: 'errada');
+            $this->entrar(senha: self::senhaErrada());
         }
 
         DateTime::setTestNow($inicio->addSeconds(899));
@@ -152,7 +152,7 @@ class LimiteLoginTest extends TestCase
     public function testLoginCertoZeraAContagem(): void
     {
         for ($i = 1; $i <= 9; $i++) {
-            $this->entrar(senha: 'errada');
+            $this->entrar(senha: self::senhaErrada());
         }
         $this->entrar();
         $this->assertEntrou();
@@ -160,7 +160,7 @@ class LimiteLoginTest extends TestCase
         $this->_session = [];
         $this->liberarCodigoUsado();
         for ($i = 1; $i <= 9; $i++) {
-            $this->entrar(senha: 'errada');
+            $this->entrar(senha: self::senhaErrada());
         }
         $this->entrar();
         $this->assertEntrou();
@@ -176,11 +176,11 @@ class LimiteLoginTest extends TestCase
     {
         $atacante = $this->criarUsuario('atacante@example.com');
         for ($i = 1; $i <= 9; $i++) {
-            $this->entrar(senha: 'errada');
+            $this->entrar(senha: self::senhaErrada());
         }
 
         $this->session(['Auth' => $atacante]);
-        $this->entrar(senha: 'errada', codigo: '');
+        $this->entrar(senha: self::senhaErrada(), codigo: '');
         $this->_session = [];
 
         $this->entrar();
@@ -287,6 +287,14 @@ class LimiteLoginTest extends TestCase
         $this->configRequest(['environment' => ['HTTPS' => 'on', 'REMOTE_ADDR' => $ip]]);
         $this->enableCsrfToken(Application::nomeCookieCsrf());
         $this->post('https://localhost/users/login', $dados);
+    }
+
+    /**
+     * @return string
+     */
+    private static function senhaErrada(): string
+    {
+        return bin2hex(random_bytes(8));
     }
 
     /**
