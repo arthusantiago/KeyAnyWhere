@@ -198,4 +198,26 @@ class UsersTable extends Table
         // Sem usuário, ou com o primeiro usuário ainda sem o 2FA ativo.
         return !$primeiroUsuario instanceof User || !$primeiroUsuario->tfa_ativo;
     }
+
+    /**
+     * A identificação de uma tentativa de login para os eventos de segurança, sem o e-mail digitado
+     * (dado pessoal, que não vai para o log): o hash dele e o id da conta, se existir.
+     *
+     * @param mixed $email O que veio no formulário.
+     * @return array{email_hash: string|null, conta_id: int|null}
+     */
+    public function identificacaoDoLogin(mixed $email): array
+    {
+        $email = is_string($email) ? mb_strtolower(trim($email)) : '';
+        if ($email === '') {
+            return ['email_hash' => null, 'conta_id' => null];
+        }
+
+        $conta = $this->find()->select(['id'])->where(['email' => $email])->first();
+
+        return [
+            'email_hash' => hash('sha256', $email),
+            'conta_id' => $conta instanceof User ? $conta->id : null,
+        ];
+    }
 }
