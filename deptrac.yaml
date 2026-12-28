@@ -52,6 +52,11 @@ deptrac:
       collectors:
         - type: classLike
           value: '^App\\Service\\.*'
+    # Montagem dos e-mails (destinatário, assunto, template); quem decide enviar é um Service.
+    - name: Mailer
+      collectors:
+        - type: classLike
+          value: '^App\\Mailer\\.*'
     - name: Table
       collectors:
         - type: classLike
@@ -92,18 +97,19 @@ deptrac:
 
   ruleset:
     # Application monta a aplicação (middlewares, rotas, autenticação): pode usar as camadas do core.
-    Aplicacao: [Controller, View, Cell, Console, Middleware, Service, Table, Entity, Auditoria, Nucleo, LogBanco, Externas]
+    Aplicacao: [Controller, View, Cell, Console, Middleware, Service, Mailer, Table, Entity, Auditoria, Nucleo, LogBanco, Externas]
     # O Controller lê o que um middleware deixou na requisição.
     Controller: [Middleware, Service, Table, Entity, View, Nucleo, Externas]
     Console: [Table, Entity, Nucleo, Externas]
     Middleware: [Table, Entity, Nucleo, Externas]
     View: [Entity, Nucleo, Externas]
     Cell: [View, Table, Entity, Nucleo, Externas]
-    Service: [Table, Entity, Nucleo, Externas]
+    Service: [Mailer, Table, Entity, Nucleo, Externas]
+    Mailer: [Entity, Nucleo, Externas]
     Table: [Entity, Auditoria, Nucleo, Externas]
     Auditoria: [Table, Entity, Nucleo, Externas]
     Entity: [Nucleo, Externas]
     Nucleo: [Externas]
     LogBanco: [Table, Entity, Nucleo, Externas]
     # Um plugin estende o core: pode usar tudo.
-    Plugins: [Aplicacao, Controller, View, Cell, Console, Middleware, Service, Table, Entity, Auditoria, Nucleo, LogBanco, Externas]
+    Plugins: [Aplicacao, Controller, View, Cell, Console, Middleware, Service, Mailer, Table, Entity, Auditoria, Nucleo, LogBanco, Externas]

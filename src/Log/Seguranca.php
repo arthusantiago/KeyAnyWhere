@@ -26,6 +26,9 @@ final class Seguranca
     public const LOGIN_2FA_INVALIDO = 'login_2fa_invalido';
     public const ACESSO_SOMENTE_ROOT = 'acesso_somente_root';
     public const XSS_DETECTADO = 'xss_detectado';
+    public const RECUPERACAO_SENHA_PEDIDA = 'recuperacao_senha_pedida';
+    public const RECUPERACAO_SENHA_LIMITE = 'recuperacao_senha_limite';
+    public const SENHA_REDEFINIDA = 'senha_redefinida';
 
     /**
      * @param string $nivel Nível PSR-3 (`notice`, `warning`, `alert`...).

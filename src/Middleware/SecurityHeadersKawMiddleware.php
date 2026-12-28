@@ -4,6 +4,9 @@ declare(strict_types=1);
 namespace App\Middleware;
 
 use Cake\Http\Middleware\SecurityHeadersMiddleware;
+use Psr\Http\Message\ResponseInterface;
+use Psr\Http\Message\ServerRequestInterface;
+use Psr\Http\Server\RequestHandlerInterface;
 
 /**
  * Utilizando a estrutura do SecurityHeadersMiddleware para ampliar as configurações de segurança.
@@ -26,6 +29,27 @@ class SecurityHeadersKawMiddleware extends SecurityHeadersMiddleware
         'style-src' => ["'self'"],
         'object-src' => ["'none'"],
     ];
+
+    /**
+     * A `Referrer-Policy` definida pela própria página prevalece sobre a geral: a recuperação de senha,
+     * que recebe um token no endereço, usa `no-referrer`.
+     *
+     * @param \Psr\Http\Message\ServerRequestInterface $request The request.
+     * @param \Psr\Http\Server\RequestHandlerInterface $handler The request handler.
+     * @return \Psr\Http\Message\ResponseInterface A response.
+     */
+    public function process(ServerRequestInterface $request, RequestHandlerInterface $handler): ResponseInterface
+    {
+        $response = $handler->handle($request);
+        foreach ($this->headers as $nome => $valor) {
+            if ($nome === 'referrer-policy' && $response->hasHeader($nome)) {
+                continue;
+            }
+            $response = $response->withHeader($nome, $valor);
+        }
+
+        return $response;
+    }
 
     /**
      * Pede aos buscadores que não indexem nenhuma página do sistema nem sigam os links dela
