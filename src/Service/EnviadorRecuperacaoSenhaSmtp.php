@@ -6,7 +6,9 @@ namespace App\Service;
 use App\Mailer\RecuperacaoSenhaMailer;
 use App\Model\Entity\User;
 use App\Model\Table\RecuperacoesSenhaTable;
+use Cake\Cache\Cache;
 use Cake\Core\Configure;
+use Cake\Log\Log;
 use Cake\Mailer\Mailer;
 use Cake\Mailer\Transport\SmtpTransport;
 use Cake\Mailer\TransportFactory;
@@ -40,7 +42,7 @@ class EnviadorRecuperacaoSenhaSmtp implements EnviadorRecuperacaoSenhaInterface
     public function enviarRecuperacao(User $user): bool
     {
         $urlBase = $this->urlBase();
-        if ($urlBase === null) {
+        if ($urlBase === null || !$this->emailConfigurado()) {
             return false;
         }
 
@@ -109,8 +111,36 @@ class EnviadorRecuperacaoSenhaSmtp implements EnviadorRecuperacaoSenhaInterface
         }
 
         // Outro transporte (ex.: o `sendmail`, escolhido no config/app_local.php) não tem host.
-        $classe = $transporte['className'] ?? null;
+        if (!in_array($transporte['className'] ?? null, [SmtpTransport::class, 'Smtp'], true)) {
+            return true;
+        }
 
-        return !in_array($classe, [SmtpTransport::class, 'Smtp'], true) || !empty($transporte['host']);
+        return !empty($transporte['host']) && $this->smtpProtegido($transporte);
+    }
+
+    /**
+     * O link de recuperação e a senha do SMTP não podem viajar abertos: exige SSL/TLS implícito (prefixo no
+     * host) ou STARTTLS. Sem criptografia, só um servidor na própria máquina, que não passa pela rede.
+     *
+     * @param array<string, mixed> $transporte
+     * @return bool
+     */
+    private function smtpProtegido(array $transporte): bool
+    {
+        $host = (string)$transporte['host'];
+        $local = '(tcp://)?(localhost|127(\.\d{1,3}){3}|\[::1\])';
+        if (!empty($transporte['tls']) || preg_match('#^((ssl|tls)://.+|' . $local . ')$#Di', $host) === 1) {
+            return true;
+        }
+
+        // O login consulta isto a cada abertura: um aviso por dia basta.
+        if (Cache::add('smtp_sem_criptografia_' . date('Ymd'), true)) {
+            Log::warning(
+                'Recuperação de senha desligada: SMTP sem criptografia. Use ssl:// no host (porta 465) ou '
+                . 'EMAIL_TRANSPORT_DEFAULT_TLS="true" (porta 587).',
+            );
+        }
+
+        return false;
     }
 }
