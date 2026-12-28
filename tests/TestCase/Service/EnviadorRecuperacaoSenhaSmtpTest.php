@@ -7,8 +7,10 @@ use App\Model\Entity\User;
 use App\Model\Table\RecuperacoesSenhaTable;
 use App\Model\Table\UsersTable;
 use App\Service\EnviadorRecuperacaoSenhaSmtp;
+use Cake\Cache\Cache;
 use Cake\Core\Configure;
 use Cake\I18n\I18n;
+use Cake\Log\Log;
 use Cake\Mailer\Mailer;
 use Cake\Mailer\Transport\SmtpTransport;
 use Cake\Mailer\TransportFactory;
@@ -97,7 +99,7 @@ class EnviadorRecuperacaoSenhaSmtpTest extends TestCase
      */
     public function testDisponivelComUrlBaseESmtpConfigurados(): void
     {
-        $this->configurarEmail(['className' => SmtpTransport::class, 'host' => 'smtp.example.com']);
+        $this->configurarEmail(['className' => SmtpTransport::class, 'host' => 'ssl://smtp.example.com']);
         $this->assertTrue($this->enviador->disponivel());
     }
 
@@ -125,9 +127,77 @@ class EnviadorRecuperacaoSenhaSmtpTest extends TestCase
         return [
             'sem host' => [null, 'kaw@example.com'],
             'host vazio' => ['', 'kaw@example.com'],
-            'sem remetente' => ['smtp.example.com', null],
-            'remetente padrão do config/app.php' => ['smtp.example.com', 'you@localhost'],
+            'sem remetente' => ['ssl://smtp.example.com', null],
+            'remetente padrão do config/app.php' => ['ssl://smtp.example.com', 'you@localhost'],
         ];
+    }
+
+    /**
+     * O link e a senha do SMTP não podem viajar abertos: sem criptografia, só um servidor na própria máquina.
+     *
+     * @param string $host
+     * @param bool $tls
+     * @param bool $disponivel
+     * @return void
+     */
+    #[DataProvider('criptografiaDoSmtp')]
+    public function testSoEnviaPorSmtpCriptografado(string $host, bool $tls, bool $disponivel): void
+    {
+        $this->configurarEmail(['className' => SmtpTransport::class, 'host' => $host, 'tls' => $tls]);
+
+        $this->assertSame($disponivel, $this->enviador->disponivel());
+        if (!$disponivel) {
+            $this->assertFalse($this->enviador->enviarRecuperacao($this->usuario()));
+            $this->assertSame(0, $this->fetchTable(RecuperacoesSenhaTable::class)->find()->count());
+            $this->assertFalse($this->enviador->avisarSenhaAlterada($this->usuario()));
+        }
+    }
+
+    /**
+     * @return array<string, array{string, bool, bool}>
+     */
+    public static function criptografiaDoSmtp(): array
+    {
+        return [
+            'SSL implícito' => ['ssl://smtp.example.com', false, true],
+            'TLS implícito' => ['tls://smtp.example.com', false, true],
+            'prefixo em maiúsculas' => ['SSL://smtp.example.com', false, true],
+            'STARTTLS' => ['smtp.example.com', true, true],
+            'sem criptografia' => ['smtp.example.com', false, false],
+            'tcp:// sem criptografia' => ['tcp://smtp.example.com', false, false],
+            'nome que começa com ssl' => ['ssl.example.com', false, false],
+            'própria máquina, pelo nome' => ['localhost', false, true],
+            'própria máquina, IPv4' => ['127.0.0.1', false, true],
+            'própria máquina, IPv6' => ['[::1]', false, true],
+            'nome que imita a própria máquina' => ['localhost.example.com', false, false],
+            'IP que imita a própria máquina' => ['127.0.0.1.example.com', false, false],
+            'rede interna' => ['10.0.0.5', false, false],
+        ];
+    }
+
+    /**
+     * O motivo vai para o log uma vez por dia, e não a cada abertura do login.
+     *
+     * @return void
+     */
+    public function testSmtpSemCriptografiaAvisaNoLogUmaVezPorDia(): void
+    {
+        Cache::clear();
+        Log::setConfig('teste_smtp', ['className' => 'Array', 'levels' => ['warning']]);
+        try {
+            $this->configurarEmail(['className' => SmtpTransport::class, 'host' => 'smtp.example.com', 'tls' => false]);
+            $this->enviador->disponivel();
+            $this->enviador->disponivel();
+            /** @var \Cake\Log\Engine\ArrayLog $log */
+            $log = Log::engine('teste_smtp');
+            $avisos = $log->read();
+        } finally {
+            Log::drop('teste_smtp');
+            Cache::clear();
+        }
+
+        $this->assertCount(1, $avisos);
+        $this->assertStringContainsString('SMTP sem criptografia', $avisos[0]);
     }
 
     /**
