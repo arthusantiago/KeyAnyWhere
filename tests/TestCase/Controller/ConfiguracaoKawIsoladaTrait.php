@@ -36,6 +36,7 @@ trait ConfiguracaoKawIsoladaTrait
             'Layout' => ['avisos' => []],
             'Seguranca' => ['csp' => []],
             'ConfigInicial' => ['urlRecusa' => null],
+            'RecuperacaoSenha' => ['duracaoMinima' => 0],
         ]);
     }
 

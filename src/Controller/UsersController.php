@@ -8,6 +8,7 @@ use App\Log\Seguranca;
 use App\Model\Entity\User;
 use App\Service\AutorizadorConfigInicialInterface;
 use App\Service\DadosCadastro2fa;
+use App\Service\RecuperacaoSenha;
 use Authentication\Authenticator\ResultInterface;
 use Cake\Core\Configure;
 use Cake\Event\EventInterface;
@@ -195,9 +196,10 @@ class UsersController extends AppController
      * Método que executa o processo de login no sistema.
      *
      * @access public
+     * @param \App\Service\RecuperacaoSenha $recuperacao Injetado pelo container.
      * @return \Cake\Http\Response|null|void Renders view
      */
-    public function login()
+    public function login(RecuperacaoSenha $recuperacao)
     {
         $this->request->allowMethod(['get', 'post']);
         $this->viewBuilder()->setLayout('login');
@@ -221,6 +223,7 @@ class UsersController extends AppController
         }
 
         $this->Authentication->logout();
+        $this->set('recuperacaoSenhaDisponivel', $recuperacao->disponivel());
     }
 
     /**

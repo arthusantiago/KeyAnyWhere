@@ -1,6 +1,7 @@
 <?php
 /**
  * @var \App\View\AppView $this
+ * @var bool $recuperacaoSenhaDisponivel
  */
   echo $this->Form->create(null, ['url' => ['controller' => 'users', 'action' => 'login']]);
   $this->Form->secure([
@@ -34,8 +35,15 @@
       <input type="number" class="form-control" id="2fa" name="2fa" autocomplete="one-time-code" minlength="6" placeholder="******" title="Two-Factor Authentication (2FA)" required>
     </div>
     <br>
-    <div class="mb-3 text-end elementoInterno">
-      <button class="btn btn-primary" type="submit">Entrar</button>
+    <div class="mb-3 elementoInterno d-flex align-items-center">
+      <?php if ($recuperacaoSenhaDisponivel): ?>
+        <?= $this->Html->link(
+          __('Esqueci minha senha'),
+          ['controller' => 'RecuperacaoSenha', 'action' => 'solicitar'],
+          ['class' => 'text-light'],
+        ) ?>
+      <?php endif; ?>
+      <button class="btn btn-primary ms-auto" type="submit">Entrar</button>
     </div>
   </div>
 </div>

@@ -58,7 +58,8 @@ return [
         'webroot' => 'webroot',
         'wwwRoot' => WWW_ROOT,
         //'baseUrl' => env('SCRIPT_NAME'),
-        'fullBaseUrl' => false,
+        // Endereço da instalação (ex.: https://senhas.exemplo.com.br). Sem ele não há recuperação de senha.
+        'fullBaseUrl' => env('APP_FULL_BASE_URL', false),
         'imageBaseUrl' => 'img/',
         'cssBaseUrl' => 'css/',
         'jsBaseUrl' => 'js/',
@@ -218,7 +219,7 @@ return [
      */
     /*
      * SMTP pronto para uso, configurado pelas variáveis EMAIL_TRANSPORT_DEFAULT_* (ver config/.env.example).
-     * O core ainda não envia e-mail. Porta 465 (padrão): SSL implícito, host com o prefixo `ssl://` e
+     * Usado pela recuperação de senha, que também exige o APP_FULL_BASE_URL. Porta 465 (padrão): SSL implícito, host com o prefixo `ssl://` e
      * `tls` desligado. Porta 587: STARTTLS, host sem prefixo e EMAIL_TRANSPORT_DEFAULT_TLS=true.
      */
     'EmailTransport' => [

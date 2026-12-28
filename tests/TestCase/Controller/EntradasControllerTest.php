@@ -309,7 +309,7 @@ class EntradasControllerTest extends TestCase
     {
         $entradas = $this->getTableLocator()->get('Entradas');
         $entrada = $entradas->get(1);
-        $entrada->set(['username' => '', 'password' => '']);
+        $entrada->patch(['username' => '', 'password' => '']);
         $entradas->saveOrFail($entrada, ['auditoria_acao' => false]);
 
         $this->loginAsUser();

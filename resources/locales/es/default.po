@@ -501,3 +501,88 @@ msgstr "No fue posible leer este dato. Avise al administrador del sistema."
 
 msgid "Não foi possível ler os dados guardados, e por isso a edição não abriu. Nada foi alterado. Avise o administrador do sistema."
 msgstr "No fue posible leer los datos guardados, y por eso la edición no se abrió. No se modificó nada. Avise al administrador del sistema."
+
+##################### Recuperação de senha #####################
+msgid "Esqueci minha senha"
+msgstr "Olvidé mi contraseña"
+
+msgid "Informe o e-mail da sua conta. Enviaremos um link para você criar uma nova senha."
+msgstr "Ingrese el correo electrónico de su cuenta. Le enviaremos un enlace para crear una nueva contraseña."
+
+msgid "Voltar para o login"
+msgstr "Volver al inicio de sesión"
+
+msgid "Enviar link"
+msgstr "Enviar enlace"
+
+msgid "Revelar"
+msgstr "Mostrar"
+
+msgid "Nova senha"
+msgstr "Nueva contraseña"
+
+msgid "Salvar nova senha"
+msgstr "Guardar nueva contraseña"
+
+msgid "Abrindo a troca de senha..."
+msgstr "Abriendo el cambio de contraseña..."
+
+msgid "Continuar"
+msgstr "Continuar"
+
+msgid "A recuperação de senha não está disponível. Fale com o administrador do sistema."
+msgstr "La recuperación de contraseña no está disponible. Comuníquese con el administrador del sistema."
+
+msgid "Se houver uma conta com o e-mail informado, ele receberá o link para criar uma nova senha."
+msgstr "Si existe una cuenta con el correo electrónico ingresado, este recibirá el enlace para crear una nueva contraseña."
+
+msgid "O link de recuperação de senha não é válido ou já venceu. Peça um novo."
+msgstr "El enlace de recuperación de contraseña no es válido o ya venció. Solicite uno nuevo."
+
+msgid "A senha não foi alterada"
+msgstr "La contraseña no fue modificada"
+
+msgid "Senha alterada. Entre com a nova senha e o código do segundo fator."
+msgstr "Contraseña modificada. Inicie sesión con la nueva contraseña y el código del segundo factor."
+
+msgid "Pedido de recuperação de senha"
+msgstr "Solicitud de recuperación de contraseña"
+
+msgid "Excesso de pedidos de recuperação de senha"
+msgstr "Exceso de solicitudes de recuperación de contraseña"
+
+msgid "Senha alterada pela recuperação de senha"
+msgstr "Contraseña modificada por la recuperación de contraseña"
+
+msgid "Recuperação de senha do KeyAnyWhere"
+msgstr "Recuperación de contraseña de KeyAnyWhere"
+
+msgid "Sua senha do KeyAnyWhere foi alterada"
+msgstr "Su contraseña de KeyAnyWhere fue modificada"
+
+msgid "Olá, {0}."
+msgstr "Hola, {0}."
+
+msgid "Recebemos um pedido para criar uma nova senha para a sua conta no KeyAnyWhere."
+msgstr "Recibimos una solicitud para crear una nueva contraseña para su cuenta en KeyAnyWhere."
+
+msgid "Criar nova senha"
+msgstr "Crear nueva contraseña"
+
+msgid "Se o botão não funcionar, copie este endereço e cole no navegador:"
+msgstr "Si el botón no funciona, copie esta dirección y péguela en el navegador:"
+
+msgid "Para criar a nova senha, abra este endereço no navegador:"
+msgstr "Para crear la nueva contraseña, abra esta dirección en el navegador:"
+
+msgid "O link vale por 1 hora e só pode ser usado uma vez. O login continua pedindo o código do segundo fator."
+msgstr "El enlace vale por 1 hora y solo puede usarse una vez. El inicio de sesión sigue pidiendo el código del segundo factor."
+
+msgid "Se você não fez este pedido, ignore este e-mail: sua senha continua a mesma."
+msgstr "Si usted no hizo esta solicitud, ignore este correo electrónico: su contraseña sigue siendo la misma."
+
+msgid "A senha da sua conta no KeyAnyWhere foi alterada pela recuperação de senha, e todas as suas sessões foram encerradas."
+msgstr "La contraseña de su cuenta en KeyAnyWhere fue modificada por la recuperación de contraseña, y todas sus sesiones fueron cerradas."
+
+msgid "Se não foi você, avise o administrador do sistema agora mesmo."
+msgstr "Si no fue usted, avise al administrador del sistema de inmediato."

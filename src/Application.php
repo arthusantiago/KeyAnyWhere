@@ -23,6 +23,9 @@ use App\Middleware\SecurityHeadersKawMiddleware;
 use App\Middleware\SessionsKawMiddleware;
 use App\Service\AutorizadorConfigInicialInterface;
 use App\Service\AutorizadorConfigInicialToken;
+use App\Service\EnviadorRecuperacaoSenhaInterface;
+use App\Service\EnviadorRecuperacaoSenhaSmtp;
+use App\Service\RecuperacaoSenha;
 use App\Service\VerificadorSenhaInseguraInterface;
 use App\Service\VerificadorSenhaInseguraTabela;
 use Authentication\AuthenticationService;
@@ -266,6 +269,8 @@ class Application extends BaseApplication implements AuthenticationServiceProvid
         // ($container->extend(Interface::class)->setConcrete(...)).
         $container->add(VerificadorSenhaInseguraInterface::class, VerificadorSenhaInseguraTabela::class);
         $container->add(AutorizadorConfigInicialInterface::class, AutorizadorConfigInicialToken::class);
+        $container->add(EnviadorRecuperacaoSenhaInterface::class, EnviadorRecuperacaoSenhaSmtp::class);
+        $container->add(RecuperacaoSenha::class)->addArgument(EnviadorRecuperacaoSenhaInterface::class);
     }
 
     /**

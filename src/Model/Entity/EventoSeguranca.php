@@ -44,6 +44,9 @@ class EventoSeguranca extends Entity
             Seguranca::LOGIN_2FA_INVALIDO => __('Login com código do segundo fator incorreto'),
             Seguranca::ACESSO_SOMENTE_ROOT => __('Tentativa de acessar uma tela de administrador'),
             Seguranca::XSS_DETECTADO => __('Conteúdo malicioso bloqueado'),
+            Seguranca::RECUPERACAO_SENHA_PEDIDA => __('Pedido de recuperação de senha'),
+            Seguranca::RECUPERACAO_SENHA_LIMITE => __('Excesso de pedidos de recuperação de senha'),
+            Seguranca::SENHA_REDEFINIDA => __('Senha alterada pela recuperação de senha'),
             default => $this->evento,
         };
     }

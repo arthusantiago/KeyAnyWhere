@@ -62,6 +62,10 @@ return function (RouteBuilder $routes): void {
          */
         $builder->connect('/pages/*', 'Pages::home');
 
+        // Recuperação de senha: endereços fixos, que vão nos e-mails.
+        $builder->connect('/users/esqueci-senha', 'RecuperacaoSenha::solicitar');
+        $builder->connect('/users/redefinir-senha/*', 'RecuperacaoSenha::redefinir');
+
         /*
          * Connect catchall routes for all controllers.
          *

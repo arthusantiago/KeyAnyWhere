@@ -3,6 +3,7 @@ declare(strict_types=1);
 
 namespace App\Test\TestCase\Model\Entity;
 
+use App\Log\Seguranca;
 use App\Model\Entity\EventoSeguranca;
 use App\Model\Entity\User;
 use Cake\TestSuite\TestCase;
@@ -42,5 +43,22 @@ class EventoSegurancaTest extends TestCase
         $evento = new EventoSeguranca(['usuario_id' => 7, 'user' => null]);
 
         $this->assertSame('Usuário excluído (#7)', $evento->descricaoUsuario());
+    }
+
+    /**
+     * Um evento sem rótulo apareceria na tela com o nome interno.
+     *
+     * @return void
+     */
+    public function testTituloDosEventosDaRecuperacaoDeSenha(): void
+    {
+        $titulos = [
+            Seguranca::RECUPERACAO_SENHA_PEDIDA => 'Pedido de recuperação de senha',
+            Seguranca::RECUPERACAO_SENHA_LIMITE => 'Excesso de pedidos de recuperação de senha',
+            Seguranca::SENHA_REDEFINIDA => 'Senha alterada pela recuperação de senha',
+        ];
+        foreach ($titulos as $evento => $titulo) {
+            $this->assertSame($titulo, (new EventoSeguranca(['evento' => $evento]))->titulo());
+        }
     }
 }

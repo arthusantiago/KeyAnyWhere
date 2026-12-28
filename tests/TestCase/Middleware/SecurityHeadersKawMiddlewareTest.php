@@ -202,4 +202,31 @@ class SecurityHeadersKawMiddlewareTest extends TestCase
         $this->assertStringContainsString('frame-src https://js.stripe.com', $csp);
         $this->assertStringContainsString("img-src 'self' data:", $csp);
     }
+
+    /**
+     * A página pode definir a própria Referrer-Policy (a recuperação de senha usa `no-referrer`); os outros
+     * cabeçalhos são sempre os gerais.
+     *
+     * @return void
+     */
+    public function testReferrerPolicyDaPaginaPrevalece(): void
+    {
+        $this->middleware->setReferrerPolicy()->noSniff();
+        $request = new ServerRequest(['url' => '/']);
+
+        $handler = $this->createStub(RequestHandlerInterface::class);
+        $handler->method('handle')->willReturn(
+            (new Response())
+                ->withHeader('Referrer-Policy', 'no-referrer')
+                ->withHeader('X-Content-Type-Options', 'outro'),
+        );
+        $response = $this->middleware->process($request, $handler);
+        $this->assertSame('no-referrer', $response->getHeaderLine('Referrer-Policy'));
+        $this->assertSame('nosniff', $response->getHeaderLine('X-Content-Type-Options'));
+
+        $semPropria = $this->createStub(RequestHandlerInterface::class);
+        $semPropria->method('handle')->willReturn(new Response());
+        $response = $this->middleware->process($request, $semPropria);
+        $this->assertSame('same-origin', $response->getHeaderLine('Referrer-Policy'));
+    }
 }

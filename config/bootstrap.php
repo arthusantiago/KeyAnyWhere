@@ -163,6 +163,12 @@ if (PHP_SAPI === 'cli') {
  * This URL is used as the base of all absolute links.
  */
 $fullBaseUrl = Configure::read('App.fullBaseUrl');
+/*
+ * O endereço que veio da configuração (APP_FULL_BASE_URL), ou nulo. O App.fullBaseUrl não serve para saber
+ * isso: abaixo, sem configuração, ele recebe o cabeçalho Host, que é escolhido por quem faz a requisição. O
+ * link da recuperação de senha só usa este valor.
+ */
+Configure::write('App.fullBaseUrlConfigurada', $fullBaseUrl ?: null);
 if (!$fullBaseUrl) {
     /*
      * When using proxies or load balancers, SSL/TLS connections might
