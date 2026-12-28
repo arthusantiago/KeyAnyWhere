@@ -710,4 +710,86 @@ class RecuperacaoSenhaControllerTest extends TestCase
         $this->assertResponseCode(405);
         $this->assertTrue($this->senhaAtualEh($this->credencialInicial));
     }
+
+    /**
+     * Trocar a senha em "Minha conta" também avisa a pessoa: é por aqui que quem achou uma sessão aberta
+     * trocaria a senha do dono.
+     *
+     * @return void
+     */
+    public function testMinhaContaAvisaQuandoASenhaMuda(): void
+    {
+        $this->loginAsUser();
+
+        $this->post('/users/minha-conta', $this->dadosDaConta());
+        $this->terminarRequisicao();
+        $this->assertSame([], $this->envios->getArrayCopy(), 'Sem trocar a senha não há aviso.');
+
+        $this->post('/users/minha-conta', $this->dadosDaConta() + ['password' => self::novaSenha()]);
+        $this->assertSame([], $this->envios->getArrayCopy(), 'O aviso só sai depois da resposta.');
+        $this->terminarRequisicao();
+
+        $this->assertSame(['aviso:1'], $this->envios->getArrayCopy());
+    }
+
+    /**
+     * A senha trocada pelo administrador na edição do usuário avisa o dono da conta.
+     *
+     * @return void
+     */
+    public function testEdicaoDoUsuarioAvisaQuandoASenhaMuda(): void
+    {
+        $this->loginAsUser(['root' => true]);
+
+        $this->post('/users/edit/1', $this->dadosDaConta());
+        $this->terminarRequisicao();
+        $this->assertSame([], $this->envios->getArrayCopy(), 'Sem trocar a senha não há aviso.');
+
+        $this->post('/users/edit/1', $this->dadosDaConta() + ['password' => self::novaSenha()]);
+        $this->terminarRequisicao();
+
+        $this->assertSame(['aviso:1'], $this->envios->getArrayCopy());
+    }
+
+    /**
+     * Uma senha recusada não foi trocada: não há aviso.
+     *
+     * @return void
+     */
+    public function testSenhaRecusadaNaoAvisa(): void
+    {
+        $this->loginAsUser();
+
+        $this->post('/users/minha-conta', $this->dadosDaConta() + ['password' => 'curta']);
+        $this->terminarRequisicao();
+
+        $this->assertSame([], $this->envios->getArrayCopy());
+    }
+
+    /**
+     * Sem envio configurado, a troca funciona e não gera erro no log.
+     *
+     * @return void
+     */
+    public function testTrocaSemEnvioConfiguradoNaoTentaAvisar(): void
+    {
+        $this->usarEnviador(false);
+        $this->loginAsUser();
+
+        $this->post('/users/minha-conta', $this->dadosDaConta() + ['password' => self::novaSenha()]);
+        $this->terminarRequisicao();
+
+        $this->assertRedirect(['controller' => 'Users', 'action' => 'login']);
+        $this->assertSame([], $this->envios->getArrayCopy());
+    }
+
+    /**
+     * O que os formulários "Minha conta" e de edição sempre enviam.
+     *
+     * @return array<string, string>
+     */
+    private function dadosDaConta(): array
+    {
+        return ['username' => 'outro_nome', 'email' => self::EMAIL];
+    }
 }

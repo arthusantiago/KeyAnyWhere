@@ -182,6 +182,24 @@ class RecuperacaoSenha
     }
 
     /**
+     * Avisa a pessoa, depois da resposta, de que a senha dela foi trocada. Vale para qualquer troca: pelo
+     * link, em "Minha conta" ou pelo administrador. Sem envio configurado, não faz nada.
+     *
+     * @param \App\Model\Entity\User $user Com a senha nova já gravada.
+     * @return void
+     */
+    public function avisarSenhaAlterada(User $user): void
+    {
+        if (!$this->disponivel()) {
+            return;
+        }
+
+        $this->aposResposta(function () use ($user): void {
+            $this->conferirEnvio($this->enviador->avisarSenhaAlterada($user), $user);
+        });
+    }
+
+    /**
      * @param \App\Model\Entity\User $user
      * @return void
      */
@@ -193,9 +211,7 @@ class RecuperacaoSenha
             'Senha trocada pela recuperação de senha',
             ['conta_id' => $user->id],
         );
-        $this->aposResposta(function () use ($user): void {
-            $this->conferirEnvio($this->enviador->avisarSenhaAlterada($user), $user);
-        });
+        $this->avisarSenhaAlterada($user);
     }
 
     /**

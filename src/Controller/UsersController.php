@@ -140,11 +140,12 @@ class UsersController extends AppController
     /**
      * Edit method
      *
+     * @param \App\Service\RecuperacaoSenha $recuperacao Injetado pelo container.
      * @param string|null $id User id.
      * @return \Cake\Http\Response|null|void Redirects on successful edit, renders view otherwise.
      * @throws \Cake\Datasource\Exception\RecordNotFoundException When record not found.
      */
-    public function edit(?string $id = null)
+    public function edit(RecuperacaoSenha $recuperacao, ?string $id = null)
     {
         $user = $this->Users->get($id);
         if ($this->request->is(['patch', 'post', 'put'])) {
@@ -152,6 +153,7 @@ class UsersController extends AppController
             $senhaAlterada = $user->isDirty('password');
             if ($this->Users->save($user)) {
                 if ($senhaAlterada) {
+                    $recuperacao->avisarSenhaAlterada($user);
                     if ($this->finalizarTodasSessoes($user->id)) {
                         $this->Flash->warning('Como a senha foi alterada, todas as suas sessões foram encerradas');
                     }
@@ -246,9 +248,10 @@ class UsersController extends AppController
     /**
      * Método Minha Conta
      *
+     * @param \App\Service\RecuperacaoSenha $recuperacao Injetado pelo container.
      * @return \Cake\Http\Response|null|void Redireciona na adição bem-sucedida ou renderiza a view caso contrário.
      */
-    public function minhaConta()
+    public function minhaConta(RecuperacaoSenha $recuperacao)
     {
         $userAutenticado = $this->Authentication->getResult()->getData();
         $user = $this->Users->get($userAutenticado->id);
@@ -258,6 +261,7 @@ class UsersController extends AppController
             $senhaAlterada = $user->isDirty('password');
             if ($this->Users->save($user)) {
                 if ($senhaAlterada) {
+                    $recuperacao->avisarSenhaAlterada($user);
                     $this->finalizarTodasSessoes();
                     $this->Flash->warning('Como sua senha foi alterada, você precisa logar novamente');
 

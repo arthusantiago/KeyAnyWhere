@@ -300,7 +300,7 @@ class EnviadorRecuperacaoSenhaSmtpTest extends TestCase
         $this->assertMailSentTo('usuario.fixture@example.com');
         $this->assertMailContainsHtml('Silva &amp; Filhos &lt;b&gt;');
         $this->assertMailContainsText('Silva & Filhos <b>');
-        $this->assertMailContainsText('foi alterada pela recuperação de senha');
+        $this->assertMailContainsText('A senha da sua conta no KeyAnyWhere foi alterada');
         $this->assertStringNotContainsString('redefinir-senha', TestEmailTransport::getMessages()[0]->getBodyText());
     }
 
