@@ -7,6 +7,7 @@ use App\Application;
 use App\Controller\RecuperacaoSenhaController;
 use App\Log\Seguranca;
 use App\Model\Entity\User;
+use App\Model\Table\LoginTentativasTable;
 use App\Model\Table\RecuperacoesSenhaTable;
 use App\Model\Table\UsersTable;
 use App\Service\EnviadorRecuperacaoSenhaInterface;
@@ -53,6 +54,7 @@ class RecuperacaoSenhaControllerTest extends TestCase
         'app.EventosSeguranca',
         'app.RecuperacoesSenha',
         'app.RecuperacoesSenhaPedidos',
+        'app.LoginTentativas',
     ];
 
     private EnviadorRecuperacaoSenhaInterface $enviador;
@@ -523,6 +525,29 @@ class RecuperacaoSenhaControllerTest extends TestCase
         $this->post('/users/redefinir-senha', ['password' => self::novaSenha()]);
         $this->assertRedirect('/users/esqueci-senha');
         $this->assertTrue($this->senhaAtualEh($senha));
+    }
+
+    /**
+     * Quem foi bloqueado por errar a senha antiga entra com a nova; o limite do segundo fator continua.
+     *
+     * @return void
+     */
+    public function testTrocaLiberaAContagemDeSenhas(): void
+    {
+        $tentativas = $this->fetchTable(LoginTentativasTable::class);
+        for ($i = 1; $i <= 10; $i++) {
+            $tentativas->registrarSenha('203.0.113.' . $i, self::EMAIL);
+        }
+        for ($i = 1; $i <= 5; $i++) {
+            $tentativas->registrarCodigo('203.0.113.' . $i, 1);
+        }
+
+        $this->abrirLinkNaSessao($this->criarToken());
+        $this->post('/users/redefinir-senha', ['password' => self::novaSenha()]);
+        $this->assertRedirect('/users/login');
+
+        $this->assertTrue($tentativas->registrarSenha('203.0.113.99', self::EMAIL));
+        $this->assertFalse($tentativas->registrarCodigo('203.0.113.99', 1));
     }
 
     /**

@@ -51,6 +51,7 @@ class UsersControllerTest extends TestCase
         'app.Categorias',
         'app.Entradas',
         'app.Auditorias',
+        'app.LoginTentativas',
     ];
 
     /**
@@ -516,7 +517,7 @@ class UsersControllerTest extends TestCase
 
     /**
      * Faz o POST de login com o ambiente detectado como PRODUCAO, onde o 2FA é
-     * realmente verificado (em DESENVOLVIMENTO, User::valida2fa() aceita qualquer código).
+     * realmente verificado (em DESENVOLVIMENTO, User::ignoraVerificacao2fa() pode desligar).
      *
      * Com debug=false o HttpsEnforcerMiddleware passa a exigir HTTPS, por isso a
      * requisição é simulada como HTTPS.

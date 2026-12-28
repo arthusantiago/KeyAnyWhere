@@ -9,6 +9,7 @@ use App\Model\Entity\User;
 use ArrayObject;
 use Cake\Datasource\EntityInterface;
 use Cake\Event\EventInterface;
+use Cake\ORM\Locator\LocatorAwareTrait;
 use Cake\ORM\RulesChecker;
 use Cake\ORM\Table;
 use Cake\Validation\Validator;
@@ -39,6 +40,7 @@ use function Cake\I18n\__;
 class UsersTable extends Table
 {
     use AuditavelTrait;
+    use LocatorAwareTrait;
 
     /**
      * Initialize method
@@ -207,6 +209,9 @@ class UsersTable extends Table
      * Trocar a senha ou o e-mail, por qualquer caminho, cancela os links de recuperação de senha em aberto:
      * eles foram enviados ao e-mail antigo ou pedidos por causa da senha antiga. Roda na transação do save.
      *
+     * A senha nova também zera a contagem de senhas erradas da conta: quem foi bloqueado por errar a antiga
+     * entra com a nova. O limite do segundo fator continua.
+     *
      * @param \Cake\Event\EventInterface<\Cake\ORM\Table> $event
      * @param \Cake\Datasource\EntityInterface $entity
      * @param \ArrayObject<string, mixed> $options
@@ -216,6 +221,9 @@ class UsersTable extends Table
     {
         if ($entity instanceof User && ($entity->isDirty('password') || $entity->isDirty('email'))) {
             $this->RecuperacoesSenha->cancelarDoUsuario($entity->id);
+        }
+        if ($entity instanceof User && $entity->isDirty('password')) {
+            $this->fetchTable(LoginTentativasTable::class)->liberarSenha($entity->email);
         }
     }
 
@@ -259,5 +267,20 @@ class UsersTable extends Table
             'email_hash' => hash('sha256', $email),
             'conta_id' => $conta instanceof User ? $conta->id : null,
         ];
+    }
+
+    /**
+     * Marca o código do 2FA como usado: ele só vale uma vez, mesmo em dois logins ao mesmo tempo.
+     *
+     * @param int $userId
+     * @param int $passo Ver User::passoDoCodigo2fa().
+     * @return bool Falso se outro login já o usou.
+     */
+    public function gastarCodigo2fa(int $userId, int $passo): bool
+    {
+        return $this->updateAll(['tfa_ultimo_passo' => $passo], [
+            'id' => $userId,
+            'OR' => ['tfa_ultimo_passo IS' => null, 'tfa_ultimo_passo <' => $passo],
+        ]) === 1;
     }
 }

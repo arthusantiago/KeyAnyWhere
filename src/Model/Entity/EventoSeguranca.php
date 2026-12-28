@@ -42,6 +42,8 @@ class EventoSeguranca extends Entity
         return match ($this->evento) {
             Seguranca::LOGIN_CREDENCIAL_INVALIDA => __('Login com senha incorreta'),
             Seguranca::LOGIN_2FA_INVALIDO => __('Login com código do segundo fator incorreto'),
+            Seguranca::LOGIN_BLOQUEADO => __('Login bloqueado por excesso de tentativas'),
+            Seguranca::LOGIN_2FA_BLOQUEADO => __('Segundo fator bloqueado por excesso de códigos errados'),
             Seguranca::ACESSO_SOMENTE_ROOT => __('Tentativa de acessar uma tela de administrador'),
             Seguranca::XSS_DETECTADO => __('Conteúdo malicioso bloqueado'),
             Seguranca::RECUPERACAO_SENHA_PEDIDA => __('Pedido de recuperação de senha'),
