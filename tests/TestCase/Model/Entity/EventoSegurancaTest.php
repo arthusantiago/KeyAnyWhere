@@ -50,9 +50,11 @@ class EventoSegurancaTest extends TestCase
      *
      * @return void
      */
-    public function testTituloDosEventosDaRecuperacaoDeSenha(): void
+    public function testTituloDosEventos(): void
     {
         $titulos = [
+            Seguranca::LOGIN_BLOQUEADO => 'Login bloqueado por excesso de tentativas',
+            Seguranca::LOGIN_2FA_BLOQUEADO => 'Segundo fator bloqueado por excesso de códigos errados',
             Seguranca::RECUPERACAO_SENHA_PEDIDA => 'Pedido de recuperação de senha',
             Seguranca::RECUPERACAO_SENHA_LIMITE => 'Excesso de pedidos de recuperação de senha',
             Seguranca::SENHA_REDEFINIDA => 'Senha alterada pela recuperação de senha',

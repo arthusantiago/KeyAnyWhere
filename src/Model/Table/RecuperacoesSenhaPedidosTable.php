@@ -4,16 +4,13 @@ declare(strict_types=1);
 namespace App\Model\Table;
 
 use App\Model\Entity\RecuperacaoSenhaPedido;
-use Cake\I18n\DateTime;
 use Cake\ORM\Table;
-use Cake\Utility\Security;
 
 /**
  * Pedidos recentes de recuperação de senha, para o limite por conta e por IP.
  *
  * A janela é igual à validade do link: quem esgota o limite da conta de outra pessoa só faz chegarem a
- * ela links que ainda funcionam, e não a impede de recuperar a senha. O pedido recusado não conta, para
- * o limite não se prolongar enquanto alguém insiste.
+ * ela links que ainda funcionam, e não a impede de recuperar a senha.
  *
  * @method \App\Model\Entity\RecuperacaoSenhaPedido newEmptyEntity()
  * @method \App\Model\Entity\RecuperacaoSenhaPedido saveOrFail(\Cake\Datasource\EntityInterface $entity, array<string, mixed> $options = [])
@@ -21,6 +18,8 @@ use Cake\Utility\Security;
  */
 class RecuperacoesSenhaPedidosTable extends Table
 {
+    use ContagemTentativasTrait;
+
     public const JANELA_SEGUNDOS = RecuperacoesSenhaTable::VALIDADE_SEGUNDOS;
 
     public const LIMITE_POR_CONTA = 5;
@@ -53,46 +52,9 @@ class RecuperacoesSenhaPedidosTable extends Table
      */
     public function registrar(string $ip, string $email): bool
     {
-        // Sempre nesta ordem: as travas de dois pedidos simultâneos não se cruzam.
-        $limites = [
+        return $this->contar([
             $this->chave('ip', $ip) => self::LIMITE_POR_IP,
             $this->chave('conta', $email) => self::LIMITE_POR_CONTA,
-        ];
-
-        return $this->getConnection()->transactional(function () use ($limites): bool {
-            $agora = DateTime::now()->getTimestamp();
-
-            foreach ($limites as $chave => $limite) {
-                // Sem a trava, pedidos simultâneos leriam a mesma contagem e passariam todos.
-                $this->getConnection()->execute(
-                    'SELECT pg_advisory_xact_lock(hashtextextended(:chave, 0))',
-                    ['chave' => $chave],
-                );
-                $usados = $this->find()->where(['chave' => $chave, 'expires >' => $agora])->count();
-                if ($usados >= $limite) {
-                    return false;
-                }
-            }
-
-            $this->deleteAll(['expires <=' => $agora]);
-            foreach (array_keys($limites) as $chave) {
-                $pedido = $this->newEmptyEntity();
-                $pedido->chave = $chave;
-                $pedido->expires = $agora + self::JANELA_SEGUNDOS;
-                $this->saveOrFail($pedido);
-            }
-
-            return true;
-        });
-    }
-
-    /**
-     * @param string $tipo
-     * @param string $valor
-     * @return string
-     */
-    private function chave(string $tipo, string $valor): string
-    {
-        return hash_hmac('sha256', $tipo . ':' . $valor, Security::getSalt());
+        ], self::JANELA_SEGUNDOS);
     }
 }

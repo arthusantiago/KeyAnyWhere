@@ -11,7 +11,7 @@ use PragmaRX\Google2FA\Google2FA;
 /**
  * App\Model\Entity\User Test Case
  *
- * Cobre o bypass de 2FA em desenvolvimento, que exige User::VARIAVEL_IGNORA_2FA ligada (ver User::valida2fa()).
+ * Cobre o bypass de 2FA em desenvolvimento, que exige User::VARIAVEL_IGNORA_2FA ligada (ver User::ignoraVerificacao2fa()).
  */
 class UserTest extends TestCase
 {
@@ -42,19 +42,16 @@ class UserTest extends TestCase
     }
 
     /**
-     * Em desenvolvimento, com a variável ligada explicitamente, valida2fa() aceita qualquer código.
+     * Em desenvolvimento, com a variável ligada explicitamente, o código não é conferido.
      *
      * @return void
      */
-    public function testValida2faAceitaQualquerCodigoEmDesenvolvimentoComAVariavelLigada(): void
+    public function testIgnoraVerificacao2faEmDesenvolvimentoComAVariavelLigada(): void
     {
         Configure::write('debug', true);
         self::variavelIgnora2fa('true');
 
-        $user = new User();
-        $user->tfa_secret = (new Google2FA())->generateSecretKey();
-
-        $this->assertTrue($user->valida2fa('000000'));
+        $this->assertTrue(User::ignoraVerificacao2fa());
     }
 
     /**
@@ -63,16 +60,13 @@ class UserTest extends TestCase
      *
      * @return void
      */
-    public function testValida2faRejeitaCodigoIncorretoEmDesenvolvimentoSemAVariavel(): void
+    public function testConfereO2faEmDesenvolvimentoSemAVariavel(): void
     {
         Configure::write('debug', true);
 
-        $user = new User();
-        $user->tfa_secret = (new Google2FA())->generateSecretKey();
-
         foreach ([null, '', 'false', '0'] as $valor) {
             self::variavelIgnora2fa($valor);
-            $this->assertFalse($user->valida2fa('000000'), 'Variável: ' . var_export($valor, true));
+            $this->assertFalse(User::ignoraVerificacao2fa(), 'Variável: ' . var_export($valor, true));
         }
     }
 
@@ -81,49 +75,35 @@ class UserTest extends TestCase
      *
      * @return void
      */
-    public function testValida2faIgnoraAVariavelForaDeDesenvolvimento(): void
+    public function testConfereO2faForaDeDesenvolvimentoMesmoComAVariavel(): void
     {
         Configure::write('debug', false);
         self::variavelIgnora2fa('true');
 
-        $user = new User();
-        $user->tfa_secret = (new Google2FA())->generateSecretKey();
-
-        $this->assertFalse($user->valida2fa('000000'));
+        $this->assertFalse(User::ignoraVerificacao2fa());
     }
 
     /**
-     * Fora do ambiente de desenvolvimento, valida2fa() deve validar o código de verdade:
-     * aceitar o código correto...
+     * O passo do código certo; e nulo para o mesmo código depois de aceito, ou para um errado.
      *
      * @return void
      */
-    public function testValida2faAceitaCodigoCorretoForaDeDesenvolvimento(): void
+    public function testPassoDoCodigo2fa(): void
     {
-        Configure::write('debug', false);
-
         $google2fa = new Google2FA();
-        $secret = $google2fa->generateSecretKey();
-
         $user = new User();
-        $user->tfa_secret = $secret;
+        $user->tfa_secret = $google2fa->generateSecretKey();
+        $passo = $google2fa->getTimestamp();
+        $codigo = $google2fa->oathTotp($user->descripSecret2FA(), $passo);
 
-        $this->assertTrue($user->valida2fa($google2fa->getCurrentOtp($secret)));
-    }
+        foreach ([null, $passo - 1] as $ultimo) {
+            $user->tfa_ultimo_passo = $ultimo;
+            $this->assertSame($passo, $user->passoDoCodigo2fa($codigo));
+        }
 
-    /**
-     * ...e rejeitar um código incorreto.
-     *
-     * @return void
-     */
-    public function testValida2faRejeitaCodigoIncorretoForaDeDesenvolvimento(): void
-    {
-        Configure::write('debug', false);
-
-        $user = new User();
-        $user->tfa_secret = (new Google2FA())->generateSecretKey();
-
-        $this->assertFalse($user->valida2fa('000000'));
+        $user->tfa_ultimo_passo = $passo;
+        $this->assertNull($user->passoDoCodigo2fa($codigo));
+        $this->assertNull($user->passoDoCodigo2fa('abcdef'));
     }
 
     /**
@@ -131,10 +111,10 @@ class UserTest extends TestCase
      *
      * @return void
      */
-    public function testValida2faComSegredoIlegivelRecusa(): void
+    public function testPassoDoCodigo2faComSegredoIlegivelRecusa(): void
     {
         $user = new User(['tfa_secret' => str_repeat('ab', 60)], ['useSetters' => false]);
 
-        $this->assertFalse($user->valida2fa('123456'));
+        $this->assertNull($user->passoDoCodigo2fa('123456'));
     }
 }

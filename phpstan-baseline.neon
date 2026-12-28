@@ -129,23 +129,11 @@ parameters:
 		-
 			message: '#^Cannot call method getData\(\) on Authentication\\Authenticator\\ResultInterface\|null\.$#'
 			identifier: method.nonObject
-			count: 4
-			path: src/Controller/UsersController.php
-
-		-
-			message: '#^Cannot call method getStatus\(\) on Authentication\\Authenticator\\ResultInterface\|null\.$#'
-			identifier: method.nonObject
-			count: 1
+			count: 3
 			path: src/Controller/UsersController.php
 
 		-
 			message: '#^Cannot call method isValid\(\) on Authentication\\Authenticator\\ResultInterface\|null\.$#'
-			identifier: method.nonObject
-			count: 2
-			path: src/Controller/UsersController.php
-
-		-
-			message: '#^Cannot call method valida2fa\(\) on array\|ArrayAccess\|null\.$#'
 			identifier: method.nonObject
 			count: 1
 			path: src/Controller/UsersController.php
@@ -263,12 +251,6 @@ parameters:
 			identifier: argument.type
 			count: 2
 			path: src/Model/Entity/Session.php
-
-		-
-			message: '#^Method App\\Model\\Entity\\User\:\:valida2fa\(\) should return bool but returns bool\|int\.$#'
-			identifier: return.type
-			count: 1
-			path: src/Model/Entity/User.php
 
 		-
 			message: '#^PHPDoc type array of property App\\Model\\Entity\\User\:\:\$_accessible is not covariant with PHPDoc type array\<string, bool\> of overridden property Cake\\ORM\\Entity\:\:\$_accessible\.$#'

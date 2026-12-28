@@ -227,8 +227,8 @@ msgstr "Usar esta contraseña"
 msgid "Usuário configurado com sucesso"
 msgstr "Usuario configurado con éxito"
 
-msgid "Credenciais de acesso incorretas"
-msgstr "Credenciales de acceso incorrectas"
+msgid "Credenciais de acesso incorretas. Depois de várias tentativas, o login fica bloqueado por 15 minutos."
+msgstr "Credenciales de acceso incorrectas. Después de varios intentos, el inicio de sesión queda bloqueado durante 15 minutos."
 
 msgid "A senha criada precisa atender todos os requisitos abaixo"
 msgstr "La contraseña creada debe cumplir con todos los requisitos a continuación"
@@ -550,6 +550,12 @@ msgstr "Solicitud de recuperación de contraseña"
 
 msgid "Excesso de pedidos de recuperação de senha"
 msgstr "Exceso de solicitudes de recuperación de contraseña"
+
+msgid "Login bloqueado por excesso de tentativas"
+msgstr "Inicio de sesión bloqueado por exceso de intentos"
+
+msgid "Segundo fator bloqueado por excesso de códigos errados"
+msgstr "Segundo factor bloqueado por exceso de códigos incorrectos"
 
 msgid "Senha alterada pela recuperação de senha"
 msgstr "Contraseña modificada por la recuperación de contraseña"

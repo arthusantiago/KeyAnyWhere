@@ -24,6 +24,8 @@ final class Seguranca
 
     public const LOGIN_CREDENCIAL_INVALIDA = 'login_credencial_invalida';
     public const LOGIN_2FA_INVALIDO = 'login_2fa_invalido';
+    public const LOGIN_BLOQUEADO = 'login_bloqueado';
+    public const LOGIN_2FA_BLOQUEADO = 'login_2fa_bloqueado';
     public const ACESSO_SOMENTE_ROOT = 'acesso_somente_root';
     public const XSS_DETECTADO = 'xss_detectado';
     public const RECUPERACAO_SENHA_PEDIDA = 'recuperacao_senha_pedida';
