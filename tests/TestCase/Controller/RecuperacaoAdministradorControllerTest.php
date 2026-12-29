@@ -414,7 +414,7 @@ class RecuperacaoAdministradorControllerTest extends TestCase
     {
         $this->abrirLink($this->gerarToken());
 
-        $this->enviar(['password' => 'errada']);
+        $this->enviar(['password' => $this->senha . 'x']);
         $this->assertRedirect(self::TELA);
         $this->assertFlashMessageContains('Senha incorreta.');
         $this->assertSame(1, $this->logSeguranca(Seguranca::LOGIN_CREDENCIAL_INVALIDA)['contexto']['conta_id']);
@@ -436,7 +436,7 @@ class RecuperacaoAdministradorControllerTest extends TestCase
     {
         $this->abrirLink($this->gerarToken());
         for ($i = 0; $i < LoginTentativasTable::SENHAS_POR_CONTA; $i++) {
-            $this->enviar(['password' => 'errada']);
+            $this->enviar(['password' => $this->senha . 'x']);
         }
 
         $this->enviar(['password' => $this->senha]);
@@ -665,7 +665,7 @@ class RecuperacaoAdministradorControllerTest extends TestCase
         $token = $this->gerarToken();
 
         $this->assertSame(1, $this->renovacoes(fn() => $this->abrirLink($token)));
-        $this->assertSame(0, $this->renovacoes(fn() => $this->enviar(['password' => 'errada'])));
+        $this->assertSame(0, $this->renovacoes(fn() => $this->enviar(['password' => $this->senha . 'x'])));
         $this->assertSame(1, $this->renovacoes(fn() => $this->enviar(['password' => $this->senha])));
     }
 
@@ -680,15 +680,14 @@ class RecuperacaoAdministradorControllerTest extends TestCase
         $this->usarEnviador(function (User $user) use (&$avisos): void {
             $avisos[] = $user->email;
         });
-        $nova = 'Nova-senha-123!';
         $this->abrirLink($this->gerarToken(permiteNovaSenha: true));
         $this->get(self::TELA);
         $this->assertResponseContains('autocomplete="new-password"');
         $this->assertResponseNotContains('Esqueci minha senha');
 
-        $segredo = $this->chegarAoCelular($this->gerarToken(permiteNovaSenha: true), $nova);
+        $segredo = $this->chegarAoCelular($this->gerarToken(permiteNovaSenha: true), $this->senhaNova);
         $sessao = (string)json_encode($_SESSION);
-        $this->assertStringNotContainsString($nova, $sessao);
+        $this->assertStringNotContainsString($this->senhaNova, $sessao);
         // Nem o hash dela fica legível.
         $this->assertStringNotContainsString('$2y$', $sessao);
         $this->assertNadaMudou();
@@ -698,7 +697,7 @@ class RecuperacaoAdministradorControllerTest extends TestCase
 
         $this->enviar(['codigo' => $this->codigo($segredo)]);
         $administrador = $this->administrador();
-        $this->assertTrue((new DefaultPasswordHasher())->check($nova, $administrador->password));
+        $this->assertTrue((new DefaultPasswordHasher())->check($this->senhaNova, $administrador->password));
         $this->assertSame($segredo, $administrador->descripSecret2FA());
         $this->assertTrue($this->logSeguranca(Seguranca::ADMINISTRADOR_RECUPERADO)['contexto']['senha_trocada']);
 
@@ -740,7 +739,7 @@ class RecuperacaoAdministradorControllerTest extends TestCase
         $this->abrirLink($token);
         $this->get(self::TELA . '?permite_nova_senha=1&nova-senha=1');
         $this->assertResponseContains('autocomplete="current-password"');
-        $this->enviar(['password' => 'Nova-senha-123!']);
+        $this->enviar(['password' => $this->senhaNova]);
         $this->assertFlashMessageContains('Senha incorreta.');
 
         // Mesmo que a etapa da senha deixasse passar, a gravação confere com o link.
@@ -760,7 +759,7 @@ class RecuperacaoAdministradorControllerTest extends TestCase
      */
     public function testLinkComSenhaNovaExigeASenha(): void
     {
-        $segredo = $this->chegarAoCelular($this->gerarToken(permiteNovaSenha: true), 'Nova-senha-123!');
+        $segredo = $this->chegarAoCelular($this->gerarToken(permiteNovaSenha: true), $this->senhaNova);
 
         $this->assertSame(RecuperacaoAdministradorLink::NAO_VALE_MAIS, $this->concluirDireto(
             ['marca' => hash('sha256', $this->administrador()->password), 'senhaNova' => ''],

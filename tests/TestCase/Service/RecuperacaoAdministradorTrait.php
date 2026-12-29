@@ -24,6 +24,11 @@ trait RecuperacaoAdministradorTrait
 
     protected string $senha;
 
+    /**
+     * Outra senha, dentro das regras.
+     */
+    protected string $senhaNova;
+
     protected string $segredoAntigo;
 
     /**
@@ -32,6 +37,7 @@ trait RecuperacaoAdministradorTrait
     protected function prepararAdministrador(): void
     {
         $this->senha = 'Aa1!' . bin2hex(random_bytes(8));
+        $this->senhaNova = 'Bb2!' . bin2hex(random_bytes(8));
         $this->segredoAntigo = (new Google2FA())->generateSecretKey();
         $administrador = $this->administrador();
         $administrador->password = $this->senha;
