@@ -25,6 +25,7 @@ use App\Service\AutorizadorConfigInicialInterface;
 use App\Service\AutorizadorConfigInicialToken;
 use App\Service\EnviadorRecuperacaoSenhaInterface;
 use App\Service\EnviadorRecuperacaoSenhaSmtp;
+use App\Service\RecuperacaoAdministradorLink;
 use App\Service\RecuperacaoSenha;
 use App\Service\VerificadorSenhaInseguraInterface;
 use App\Service\VerificadorSenhaInseguraTabela;
@@ -271,6 +272,7 @@ class Application extends BaseApplication implements AuthenticationServiceProvid
         $container->add(AutorizadorConfigInicialInterface::class, AutorizadorConfigInicialToken::class);
         $container->add(EnviadorRecuperacaoSenhaInterface::class, EnviadorRecuperacaoSenhaSmtp::class);
         $container->add(RecuperacaoSenha::class)->addArgument(EnviadorRecuperacaoSenhaInterface::class);
+        $container->add(RecuperacaoAdministradorLink::class)->addArgument(RecuperacaoSenha::class);
     }
 
     /**

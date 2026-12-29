@@ -592,3 +592,45 @@ msgstr "La contraseña de su cuenta en KeyAnyWhere fue modificada, y todas sus s
 
 msgid "Se não foi você, avise o administrador do sistema agora mesmo."
 msgstr "Si no fue usted, avise al administrador del sistema de inmediato."
+
+msgid "Abrindo a recuperação do acesso..."
+msgstr "Abriendo la recuperación del acceso..."
+
+msgid "Crie uma senha nova. Ela passa a valer depois que você cadastrar o celular novo, na próxima etapa."
+msgstr "Cree una contraseña nueva. Empezará a valer después de que registre el celular nuevo, en la próxima etapa."
+
+msgid "Para cadastrar o celular novo, digite a sua senha do KeyAnyWhere."
+msgstr "Para registrar el celular nuevo, escriba su contraseña de KeyAnyWhere."
+
+msgid "Cadastre o celular novo"
+msgstr "Registre el celular nuevo"
+
+msgid "Abra o aplicativo autenticador no celular novo, como o Google Authenticator, e escaneie o QR Code."
+msgstr "Abra la aplicación autenticadora en el celular nuevo, como Google Authenticator, y escanee el código QR."
+
+msgid "Digite o código de 6 números que aparece no aplicativo"
+msgstr "Escriba el código de 6 números que aparece en la aplicación"
+
+msgid "Cadastrar o celular"
+msgstr "Registrar el celular"
+
+msgid "O link para recuperar o acesso não é válido, já venceu ou já foi usado. Peça outro a quem cuida do servidor."
+msgstr "El enlace para recuperar el acceso no es válido, ya venció o ya fue usado. Pida otro a quien administra el servidor."
+
+msgid "Senha incorreta. Depois de várias tentativas, a tela fica bloqueada por 15 minutos."
+msgstr "Contraseña incorrecta. Después de varios intentos, la pantalla se bloquea por 15 minutos."
+
+msgid "A senha não foi aceita"
+msgstr "La contraseña no fue aceptada"
+
+msgid "Código incorreto. Confira se a data e a hora do celular estão certas. Depois de várias tentativas, a tela fica bloqueada por 15 minutos."
+msgstr "Código incorrecto. Verifique que la fecha y la hora del celular sean correctas. Después de varios intentos, la pantalla se bloquea por 15 minutos."
+
+msgid "Celular novo cadastrado. Entre com a sua senha e o próximo código do aplicativo."
+msgstr "Celular nuevo registrado. Inicie sesión con su contraseña y el próximo código de la aplicación."
+
+msgid "Link para recuperar o acesso de um administrador"
+msgstr "Enlace para recuperar el acceso de un administrador"
+
+msgid "Acesso de administrador recuperado com um segundo fator novo"
+msgstr "Acceso de administrador recuperado con un segundo factor nuevo"

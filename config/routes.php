@@ -21,6 +21,7 @@
  * @license       https://opensource.org/licenses/mit-license.php MIT License
  */
 
+use App\Service\RecuperacaoAdministradorLink;
 use Cake\Routing\Route\DashedRoute;
 use Cake\Routing\RouteBuilder;
 
@@ -65,6 +66,8 @@ return function (RouteBuilder $routes): void {
         // Recuperação de senha: endereços fixos, que vão nos e-mails.
         $builder->connect('/users/esqueci-senha', 'RecuperacaoSenha::solicitar');
         $builder->connect('/users/redefinir-senha/*', 'RecuperacaoSenha::redefinir');
+        // Recuperação do administrador: o endereço do link gerado no servidor.
+        $builder->connect(RecuperacaoAdministradorLink::CAMINHO . '/*', 'RecuperacaoAdministrador::index');
 
         /*
          * Connect catchall routes for all controllers.

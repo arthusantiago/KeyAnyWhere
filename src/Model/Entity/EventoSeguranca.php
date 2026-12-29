@@ -49,6 +49,8 @@ class EventoSeguranca extends Entity
             Seguranca::RECUPERACAO_SENHA_PEDIDA => __('Pedido de recuperação de senha'),
             Seguranca::RECUPERACAO_SENHA_LIMITE => __('Excesso de pedidos de recuperação de senha'),
             Seguranca::SENHA_REDEFINIDA => __('Senha alterada pela recuperação de senha'),
+            Seguranca::RECUPERACAO_ADMINISTRADOR_LINK => __('Link para recuperar o acesso de um administrador'),
+            Seguranca::ADMINISTRADOR_RECUPERADO => __('Acesso de administrador recuperado com um segundo fator novo'),
             default => $this->evento,
         };
     }

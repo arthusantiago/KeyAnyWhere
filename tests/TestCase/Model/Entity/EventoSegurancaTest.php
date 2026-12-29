@@ -58,6 +58,8 @@ class EventoSegurancaTest extends TestCase
             Seguranca::RECUPERACAO_SENHA_PEDIDA => 'Pedido de recuperação de senha',
             Seguranca::RECUPERACAO_SENHA_LIMITE => 'Excesso de pedidos de recuperação de senha',
             Seguranca::SENHA_REDEFINIDA => 'Senha alterada pela recuperação de senha',
+            Seguranca::RECUPERACAO_ADMINISTRADOR_LINK => 'Link para recuperar o acesso de um administrador',
+            Seguranca::ADMINISTRADOR_RECUPERADO => 'Acesso de administrador recuperado com um segundo fator novo',
         ];
         foreach ($titulos as $evento => $titulo) {
             $this->assertSame($titulo, (new EventoSeguranca(['evento' => $evento]))->titulo());

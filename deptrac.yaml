@@ -100,7 +100,8 @@ deptrac:
     Aplicacao: [Controller, View, Cell, Console, Middleware, Service, Mailer, Table, Entity, Auditoria, Nucleo, LogBanco, Externas]
     # O Controller lê o que um middleware deixou na requisição.
     Controller: [Middleware, Service, Table, Entity, View, Nucleo, Externas]
-    Console: [Table, Entity, Nucleo, Externas]
+    # Um comando chama as mesmas regras que as telas.
+    Console: [Service, Table, Entity, Nucleo, Externas]
     Middleware: [Table, Entity, Nucleo, Externas]
     View: [Entity, Nucleo, Externas]
     Cell: [View, Table, Entity, Nucleo, Externas]
