@@ -31,6 +31,8 @@ final class Seguranca
     public const RECUPERACAO_SENHA_PEDIDA = 'recuperacao_senha_pedida';
     public const RECUPERACAO_SENHA_LIMITE = 'recuperacao_senha_limite';
     public const SENHA_REDEFINIDA = 'senha_redefinida';
+    public const RECUPERACAO_ADMINISTRADOR_LINK = 'recuperacao_administrador_link';
+    public const ADMINISTRADOR_RECUPERADO = 'administrador_recuperado';
 
     /**
      * @param string $nivel Nível PSR-3 (`notice`, `warning`, `alert`...).

@@ -3,11 +3,11 @@ declare(strict_types=1);
 
 namespace App\Service;
 
+use App\Configuracao\EnderecoBase;
 use App\Mailer\RecuperacaoSenhaMailer;
 use App\Model\Entity\User;
 use App\Model\Table\RecuperacoesSenhaTable;
 use Cake\Cache\Cache;
-use Cake\Core\Configure;
 use Cake\Log\Log;
 use Cake\Mailer\Mailer;
 use Cake\Mailer\Transport\SmtpTransport;
@@ -32,7 +32,7 @@ class EnviadorRecuperacaoSenhaSmtp implements EnviadorRecuperacaoSenhaInterface
      */
     public function disponivel(): bool
     {
-        return $this->urlBase() !== null && $this->emailConfigurado();
+        return EnderecoBase::configurado() !== null && $this->emailConfigurado();
     }
 
     /**
@@ -41,7 +41,7 @@ class EnviadorRecuperacaoSenhaSmtp implements EnviadorRecuperacaoSenhaInterface
      */
     public function enviarRecuperacao(User $user): bool
     {
-        $urlBase = $this->urlBase();
+        $urlBase = EnderecoBase::configurado();
         if ($urlBase === null || !$this->emailConfigurado()) {
             return false;
         }
@@ -70,28 +70,6 @@ class EnviadorRecuperacaoSenhaSmtp implements EnviadorRecuperacaoSenhaInterface
         (new RecuperacaoSenhaMailer())->send('senhaAlterada', [$user]);
 
         return true;
-    }
-
-    /**
-     * O endereço configurado da instalação, sem a barra final; nulo sem um aceitável. Só `https`: num
-     * link `http` o token viajaria aberto. O `http` vale com o `debug` ligado (desenvolvimento).
-     *
-     * @return string|null
-     */
-    private function urlBase(): ?string
-    {
-        // Não é o App.fullBaseUrl: o config/bootstrap.php o preenche com o cabeçalho Host quando ele falta.
-        $url = Configure::read('App.fullBaseUrlConfigurada');
-        if (!is_string($url)) {
-            return null;
-        }
-
-        $esquemas = Configure::read('debug') ? 'https?' : 'https';
-        if (preg_match('#^' . $esquemas . '://[^/?\#\s@]+/?$#Di', $url) !== 1) {
-            return null;
-        }
-
-        return rtrim($url, '/');
     }
 
     /**
