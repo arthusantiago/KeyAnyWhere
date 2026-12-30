@@ -5,7 +5,10 @@ namespace App\Model\Table;
 
 use App\Auditoria\AuditavelTrait;
 use App\Model\Custom\ValidatorKaw;
+use App\Model\Entity\Categoria;
+use ArrayObject;
 use Cake\Database\Expression\QueryExpression;
+use Cake\Event\EventInterface;
 use Cake\ORM\Query\SelectQuery;
 use Cake\ORM\Table;
 use Cake\Validation\Validator;
@@ -85,6 +88,28 @@ class CategoriasTable extends Table
             ->checkXSS('nome', ValidatorKaw::mensagemErroPadrao('checkXSS', ['Nome']));
 
         return $validator;
+    }
+
+    /**
+     * Trava a categoria e depois as entradas dela, até o fim da transação da exclusão, antes de a associação ler
+     * quais entradas excluir. Com a categoria travada, nenhuma entrada é criada nela nem movida para ela; com as
+     * entradas travadas, nenhuma é movida para outra. Sem isso, a exclusão levaria uma entrada que acabou de ir
+     * para outra categoria, e uma recém-criada sumiria sem registro na auditoria.
+     *
+     * @param \Cake\Event\EventInterface<\Cake\ORM\Table> $event
+     * @param \App\Model\Entity\Categoria $categoria
+     * @param \ArrayObject<string, mixed> $options
+     * @return void
+     */
+    public function beforeDelete(EventInterface $event, Categoria $categoria, ArrayObject $options): void
+    {
+        $this->find()->select(['id'])->where(['id' => $categoria->id])->epilog('FOR UPDATE')->toArray();
+        $this->Entradas->find()
+            ->select(['id'])
+            ->where(['categoria_id' => $categoria->id])
+            ->orderBy(['id'])
+            ->epilog('FOR UPDATE')
+            ->toArray();
     }
 
     /**

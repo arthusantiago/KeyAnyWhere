@@ -5,6 +5,9 @@ namespace App\Test\TestCase\Controller;
 
 use App\Model\Entity\Auditoria;
 use App\Model\Entity\Categoria;
+use Cake\Database\Connection;
+use Cake\Database\Exception\QueryException;
+use Cake\Datasource\ConnectionManager;
 use Cake\Event\EventInterface;
 use Cake\I18n\I18n;
 use Cake\TestSuite\IntegrationTestTrait;
@@ -324,6 +327,99 @@ class CategoriasControllerTest extends TestCase
         $this->assertTrue($this->getTableLocator()->get('Categorias')->exists(['id' => $idCategoria]));
         $this->assertSame(3, $entradas->find()->where(['categoria_id' => $idCategoria])->count());
         $this->assertSame(0, $this->getTableLocator()->get('Auditorias')->find()->where(['acao' => 'exclusao'])->count());
+    }
+
+    /**
+     * Outra pessoa, ao mesmo tempo, move uma entrada para outra categoria e cria uma entrada nesta: a exclusão
+     * espera as duas mudanças. A entrada movida sobrevive e a criada é excluída com registro na auditoria.
+     *
+     * @return void
+     */
+    public function testDeleteEsperaEntradaMovidaECriadaAoMesmoTempo(): void
+    {
+        $this->loginAsUser();
+        $idCategoria = $this->criaCategoriaComEntradas(2);
+        $entradas = $this->getTableLocator()->get('Entradas');
+        $idMovida = (int)$entradas->find()->where(['categoria_id' => $idCategoria])->orderBy(['id'])->firstOrFail()->get('id');
+        // Outro processo, com conexão própria: só confirma a transação depois que a exclusão já começou.
+        $codigo = <<<'PHP'
+            $banco = new PDO(getenv('KAW_DSN'), getenv('KAW_USUARIO'), getenv('KAW_SENHA'));
+            $banco->beginTransaction();
+            $banco->exec('UPDATE entradas SET categoria_id = 1 WHERE id = ' . (int)$argv[1]);
+            echo $banco->query('INSERT INTO entradas (titulo, anotacoes, categoria_id, created, modified)
+                VALUES (\'x\', \'x\', ' . (int)$argv[2] . ', now(), now()) RETURNING id')->fetchColumn(), "\n";
+            usleep(500000);
+            $banco->commit();
+            PHP;
+        $config = ConnectionManager::get('test')->config();
+        $processo = proc_open(
+            [PHP_BINARY, '-r', $codigo, '--', (string)$idMovida, (string)$idCategoria],
+            [1 => ['pipe', 'w']],
+            $saida,
+            null,
+            [
+                'KAW_DSN' => sprintf(
+                    'pgsql:host=%s;port=%s;dbname=%s',
+                    $config['host'],
+                    $config['port'] ?? 5432,
+                    $config['database'],
+                ),
+                'KAW_USUARIO' => $config['username'],
+                'KAW_SENHA' => $config['password'],
+            ] + getenv(),
+        );
+        $this->assertIsResource($processo);
+        $idCriada = (int)fgets($saida[1]);
+        $this->assertGreaterThan(0, $idCriada);
+
+        $this->post('/categorias/delete', ['id' => $idCategoria]);
+
+        fclose($saida[1]);
+        $this->assertSame(0, proc_close($processo));
+        $this->assertFlashMessage('Excluído com sucesso');
+        $this->assertTrue($entradas->exists(['id' => $idMovida, 'categoria_id' => 1]));
+        $this->assertCount(0, $this->exclusoesAuditadas('entrada', [$idMovida]));
+        $this->assertFalse($entradas->exists(['id' => $idCriada]));
+        $this->assertCount(1, $this->exclusoesAuditadas('entrada', [$idCriada]));
+    }
+
+    /**
+     * Durante a exclusão, nenhuma entrada sai da categoria nem entra nela: a outra conexão fica esperando.
+     *
+     * @return void
+     */
+    public function testDeleteTravaACategoriaEAsEntradas(): void
+    {
+        $this->loginAsUser();
+        $idCategoria = $this->criaCategoriaComEntradas(2);
+        $entradas = $this->getTableLocator()->get('Entradas');
+        $idUltima = (int)$entradas->find()->where(['categoria_id' => $idCategoria])->orderByDesc('id')->firstOrFail()->get('id');
+        $outra = new Connection(ConnectionManager::get('test')->config());
+        $outra->execute("SET lock_timeout = '100ms'");
+        $resultados = [];
+        $tentar = function (string $sql) use ($outra): string {
+            try {
+                $outra->execute($sql);
+            } catch (QueryException $e) {
+                return (string)$e->getPrevious()?->getCode();
+            }
+
+            return 'passou';
+        };
+        $entradas->getEventManager()->on('Model.beforeDelete', function () use (&$resultados, $tentar, $idCategoria, $idUltima): void {
+            $resultados = $resultados ?: [
+                'mover' => $tentar('UPDATE entradas SET categoria_id = 1 WHERE id = ' . $idUltima),
+                'criar' => $tentar('INSERT INTO entradas (titulo, anotacoes, categoria_id, created, modified)
+                    VALUES (\'x\', \'x\', ' . $idCategoria . ', now(), now())'),
+            ];
+        });
+
+        $this->post('/categorias/delete', ['id' => $idCategoria]);
+
+        $outra->getDriver()->disconnect();
+        $this->assertFlashMessage('Excluído com sucesso');
+        // 55P03: lock_not_available, a trava não foi liberada no prazo.
+        $this->assertSame(['mover' => '55P03', 'criar' => '55P03'], $resultados);
     }
 
     /**
