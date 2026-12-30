@@ -175,7 +175,12 @@ class CategoriasTable extends Table
         foreach ($novaOrdenacao as $novaPosicao => $nomeCate) {
             $posicao = strripos($nomeCate, '-');
             $idCategoria = substr($nomeCate, ++$posicao);
-            $categoria = $this->get($idCategoria);
+            /** @var \App\Model\Entity\Categoria|null $categoria */
+            $categoria = $this->find()->where(['id' => $idCategoria])->first();
+            // Outra pessoa pode ter excluído a categoria depois da leitura da lista.
+            if ($categoria === null) {
+                continue;
+            }
             $categoria->posicao = $novaPosicao;
             // Reordenação interna, não é ação do usuário: sem isso, cada criação/edição de
             // categoria geraria registros de 'edicao' a mais na auditoria. E sem as regras: uma
