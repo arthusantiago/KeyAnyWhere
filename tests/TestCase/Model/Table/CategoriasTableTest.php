@@ -245,6 +245,26 @@ class CategoriasTableTest extends TestCase
     }
 
     /**
+     * A reordenação é interna: grava as posições sem passar pelas regras, que travariam cada categoria.
+     *
+     * @return void
+     * @uses \App\Model\Table\CategoriasTable::reordenar()
+     */
+    public function testReordenarNaoPassaPelasRegras(): void
+    {
+        $this->Categorias->updateAll(['posicao' => 9], ['id' => 1]);
+        $regras = 0;
+        $this->Categorias->getEventManager()->on('Model.beforeRules', function () use (&$regras): void {
+            $regras++;
+        });
+
+        $this->Categorias->reordenar();
+
+        $this->assertSame(0, $regras);
+        $this->assertSame(0, $this->Categorias->get(1)->posicao);
+    }
+
+    /**
      * Test validationDefault method
      *
      * @return void

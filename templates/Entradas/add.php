@@ -6,6 +6,13 @@
  * @var \App\Model\Entity\Entrada $entrada
  * @var int $categoria_selecionada Categoria já escolhida (0: nenhuma)
  */
+
+// O que a pessoa digitou, quando o formulário volta com erro. A senha não volta para a página.
+$digitado = function (string $campo): string {
+  $valor = $this->request->getData($campo);
+
+  return is_string($valor) ? h($valor) : '';
+};
 ?>
 <!-- usado para marcar em qual categoria o usuário está -->
 <input type="hidden" id="id-categoria-selecionada" value="<?= h($categoria_selecionada) ?>">
@@ -41,11 +48,11 @@
 <div class="row">
   <div class="col-sm mb-3">
     <label for="titulo" class="form-label"><?= __('Título') ?></label>
-    <input type="text" class="form-control inputs" name="titulo" id="titulo" maxlength="87" required>
+    <input type="text" class="form-control inputs" name="titulo" id="titulo" value="<?= $digitado('titulo') ?>" maxlength="87" required>
   </div>
   <div class="col-sm mb-3">
     <label for="username" class="form-label"><?= __('Usuário') ?></label>
-    <input type="text" class="form-control inputs" name="username" id="username" maxlength="472">
+    <input type="text" class="form-control inputs" name="username" id="username" value="<?= $digitado('username') ?>" maxlength="472">
   </div>
 </div>
 <div class="row">
@@ -67,7 +74,7 @@
   </div>
   <div class="col-sm mb-3">
     <label for="link" class="form-label"><?= __('Link') ?></label>
-    <input type="url" class="form-control inputs" name="link" id="link" maxlength="400" placeholder="<?= __('https://link-de-acesso.com.br') ?>">
+    <input type="url" class="form-control inputs" name="link" id="link" value="<?= $digitado('link') ?>" maxlength="400" placeholder="<?= __('https://link-de-acesso.com.br') ?>">
   </div>
 </div>
 <div class="row">
@@ -86,7 +93,7 @@
 <div class="row">
   <div class="col-sm mb-3">
     <label for="anotacoes" class="form-label"><?= __('Anotações') ?></label>
-    <textarea class="form-control" id="anotacoes" name="anotacoes" maxlength="1000" rows="7"></textarea>
+    <textarea class="form-control" id="anotacoes" name="anotacoes" maxlength="1000" rows="7"><?= $digitado('anotacoes') ?></textarea>
   </div>
 </div>
 <div class="row">

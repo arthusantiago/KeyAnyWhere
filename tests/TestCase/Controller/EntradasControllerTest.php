@@ -3,10 +3,12 @@ declare(strict_types=1);
 
 namespace App\Test\TestCase\Controller;
 
+use App\Model\Entity\Entrada;
 use App\Service\VerificadorSenhaInseguraInterface;
 use Cake\TestSuite\IntegrationTestTrait;
 use Cake\TestSuite\TestCase;
 use PHPUnit\Framework\Attributes\DataProvider;
+use function Cake\Core\h;
 
 /**
  * App\Controller\EntradasController Test Case
@@ -18,6 +20,7 @@ class EntradasControllerTest extends TestCase
     use IntegrationTestTrait;
     use CsrfTestTrait;
     use AuthenticatedTestTrait;
+    use OutraPessoaExcluiTrait;
 
     /**
      * Fixtures
@@ -215,6 +218,165 @@ class EntradasControllerTest extends TestCase
         $this->assertResponseSuccess();
         $recarregada = $entradas->get(1);
         $this->assertSame($tituloOriginal, $recarregada->tituloDescrip());
+    }
+
+    /**
+     * Outra pessoa exclui a entrada entre a leitura e a gravação: a tela diz que nada foi salvo, a auditoria não
+     * registra edição e a volta é para a listagem da categoria em que a entrada estava, não para a que foi escolhida.
+     *
+     * @return void
+     */
+    public function testEditDeEntradaExcluidaDuranteAEdicaoNaoDizQueSalvou(): void
+    {
+        $this->loginAsUser();
+        $outraCategoria = $this->criaCategoria();
+        $entradas = $this->getTableLocator()->get('Entradas');
+        $entradas->getEventManager()->on('Model.beforeMarshal', function () use ($entradas): void {
+            $entradas->deleteAll(['id' => 1]);
+        });
+
+        $this->post('/entradas/edit/1', $this->dadosDeEntrada($outraCategoria));
+
+        $this->assertFlashMessage('Esta entrada foi excluída por outra pessoa. Nada foi salvo.');
+        $this->assertFlashElement('flash/error');
+        $this->assertRedirect(['controller' => 'Categorias', 'action' => 'listagemEntradas', 1]);
+        $this->assertSame(0, $entradas->find()->count());
+        $this->assertSame(0, $this->getTableLocator()->get('Auditorias')->find()->where(['contexto' => 'entrada'])->count());
+    }
+
+    /**
+     * Outra pessoa está excluindo a categoria, com a entrada dentro, quando a edição é salva: ela espera, percebe
+     * que a entrada foi junto e volta para a lista de categorias, porque a listagem desta não existe mais.
+     *
+     * @return void
+     */
+    public function testEditEsperaAExclusaoDaCategoriaENaoDizQueSalvou(): void
+    {
+        $this->loginAsUser();
+        $terminar = $this->outraPessoaExclui('categorias', 1);
+
+        $this->post('/entradas/edit/1', $this->dadosDeEntrada(1));
+
+        $terminar();
+        $this->assertFlashMessage('Esta entrada foi excluída por outra pessoa. Nada foi salvo.');
+        $this->assertRedirect(['controller' => 'Categorias', 'action' => 'index']);
+        $this->assertSame(0, $this->getTableLocator()->get('Auditorias')->find()->where(['contexto' => 'entrada'])->count());
+    }
+
+    /**
+     * Mover a entrada para uma categoria que outra pessoa está excluindo: a mesma mensagem de quando a categoria
+     * não existe, e a entrada continua onde estava.
+     *
+     * @return void
+     */
+    public function testEditParaCategoriaSendoExcluidaMostraErroDeValidacao(): void
+    {
+        $this->loginAsUser();
+        $outraCategoria = $this->criaCategoria();
+        $terminar = $this->outraPessoaExclui('categorias', $outraCategoria);
+
+        $this->post('/entradas/edit/1', $this->dadosDeEntrada($outraCategoria));
+
+        $terminar();
+        $this->assertRedirect(['action' => 'edit', 1]);
+        $this->assertFlashElement('flash/error');
+        $this->assertSame(
+            ['categoria_id' => ['_existsIn' => 'O valor do campo Categoria não foi encontrado em Categorias']],
+            $_SESSION['Flash']['flash'][0]['params']['mensagens'],
+        );
+        $entrada = $this->getTableLocator()->get('Entradas')->get(1);
+        $this->assertInstanceOf(Entrada::class, $entrada);
+        $this->assertSame(1, $entrada->categoria_id);
+        $this->assertSame('Entrada de Teste', $entrada->tituloDescrip());
+        $this->assertSame(0, $this->getTableLocator()->get('Auditorias')->find()->where(['contexto' => 'entrada'])->count());
+    }
+
+    /**
+     * Criar uma entrada numa categoria que outra pessoa está excluindo: a mensagem de validação, com o que foi
+     * digitado de volta no formulário, menos a senha.
+     *
+     * @return void
+     */
+    public function testAddEmCategoriaSendoExcluidaMostraErroDeValidacao(): void
+    {
+        $this->loginAsUser();
+        $outraCategoria = $this->criaCategoria();
+        $dados = $this->dadosDeEntrada($outraCategoria);
+        $terminar = $this->outraPessoaExclui('categorias', $outraCategoria);
+
+        $this->post('/entradas/add', $dados);
+
+        $terminar();
+        $this->assertResponseOk();
+        $this->assertResponseContains('O valor do campo Categoria não foi encontrado em Categorias');
+        $this->assertFormularioComOQueFoiDigitado($dados);
+        $this->assertSame(1, $this->getTableLocator()->get('Entradas')->find()->count());
+        $this->assertSame(0, $this->getTableLocator()->get('Auditorias')->find()->where(['contexto' => 'entrada'])->count());
+    }
+
+    /**
+     * Os outros erros de validação também devolvem o que foi digitado, com a categoria escolhida. Um campo que não
+     * veio como texto volta vazio.
+     *
+     * @return void
+     */
+    public function testAddComErroDeValidacaoMantemOQueFoiDigitado(): void
+    {
+        $this->loginAsUser();
+        $dados = ['link' => 'sem-protocolo"><b>'] + $this->dadosDeEntrada(1);
+
+        $this->post('/entradas/add', $dados);
+
+        $this->assertResponseOk();
+        $this->assertFormularioComOQueFoiDigitado($dados);
+        $this->assertResponseRegExp('/<option value="1" selected>/');
+
+        $this->post('/entradas/add', ['titulo' => ['x']] + $dados);
+        $this->assertResponseOk();
+        $this->assertResponseRegExp('/name="titulo"[^>]* value=""/');
+    }
+
+    /**
+     * @param array<string, mixed> $dados O que foi enviado.
+     * @return void
+     */
+    private function assertFormularioComOQueFoiDigitado(array $dados): void
+    {
+        foreach (['titulo', 'username', 'link'] as $campo) {
+            $valor = preg_quote(h($dados[$campo]), '/');
+            $this->assertResponseRegExp('/name="' . $campo . '"[^>]* value="' . $valor . '"/');
+        }
+        $this->assertResponseContains('>' . h($dados['anotacoes']) . '</textarea>');
+        $this->assertResponseNotContains($dados['password']);
+    }
+
+    /**
+     * @param int $idCategoria
+     * @return array<string, mixed>
+     */
+    private function dadosDeEntrada(int $idCategoria): array
+    {
+        return [
+            'titulo' => 'Título & digitado',
+            'username' => 'usuario.digitado',
+            'password' => self::gerarSenhaDeTeste(),
+            'link' => 'https://exemplo.com/digitado',
+            'categoria_id' => $idCategoria,
+            'anotacoes' => 'Anotações digitadas',
+        ];
+    }
+
+    /**
+     * @return int O id de uma categoria nova, sem entradas.
+     */
+    private function criaCategoria(): int
+    {
+        $categorias = $this->getTableLocator()->get('Categorias');
+
+        return (int)$categorias->saveOrFail(
+            $categorias->newEntity(['nome' => 'Outra categoria']),
+            ['auditoria_acao' => false],
+        )->get('id');
     }
 
     /**
