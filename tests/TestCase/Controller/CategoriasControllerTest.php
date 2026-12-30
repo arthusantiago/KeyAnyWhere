@@ -5,6 +5,7 @@ namespace App\Test\TestCase\Controller;
 
 use App\Model\Entity\Auditoria;
 use App\Model\Entity\Categoria;
+use Cake\Event\EventInterface;
 use Cake\I18n\I18n;
 use Cake\TestSuite\IntegrationTestTrait;
 use Cake\TestSuite\TestCase;
@@ -252,6 +253,98 @@ class CategoriasControllerTest extends TestCase
     }
 
     /**
+     * Cada entrada apagada com a categoria tem na auditoria o mesmo registro que teria se fosse excluída sozinha
+     * (usuário, IP e só os nomes dos campos), além do registro da categoria. A tela mostra o registro da entrada,
+     * que não existe mais.
+     *
+     * @return void
+     */
+    public function testDeleteAuditaCadaEntradaDaCategoria(): void
+    {
+        $this->loginAsUser();
+        $this->configRequest(['environment' => ['REMOTE_ADDR' => '198.51.100.7']]);
+        $idCategoria = $this->criaCategoriaComEntradas(3);
+        $entradas = $this->getTableLocator()->get('Entradas');
+        $ids = $entradas->find()->where(['categoria_id' => $idCategoria])->orderBy(['id'])->all()->extract('id')->toList();
+
+        $this->post('/entradas/delete', ['id' => $ids[0]]);
+        $this->post('/categorias/delete', ['id' => $idCategoria]);
+
+        $this->assertFlashMessage('Excluído com sucesso');
+        $sozinha = $this->exclusoesAuditadas('entrada', [$ids[0]]);
+        $this->assertCount(1, $sozinha);
+        $this->assertSame(1, $sozinha[0]->usuario_id);
+        $this->assertSame('198.51.100.7', $sozinha[0]->ip_origem);
+        $junto = $this->exclusoesAuditadas('entrada', [$ids[1], $ids[2]]);
+        $this->assertCount(2, $junto);
+        foreach ($junto as $registro) {
+            $this->assertSame($sozinha[0]->usuario_id, $registro->usuario_id);
+            $this->assertSame($sozinha[0]->ip_origem, $registro->ip_origem);
+            $this->assertSame($sozinha[0]->alteracoes, $registro->alteracoes);
+            $this->assertArrayHasKey('titulo', (array)$registro->alteracoes);
+            foreach ((array)$registro->alteracoes as $valores) {
+                $this->assertSame(['antes' => '', 'depois' => ''], $valores);
+            }
+        }
+        $this->assertCount(1, $this->exclusoesAuditadas('categoria', [$idCategoria]));
+        $this->assertCount(0, $this->exclusoesAuditadas('entrada', [1]), 'A entrada de outra categoria não foi excluída.');
+
+        $this->get('/auditorias/view/' . $junto[0]->id);
+        $this->assertResponseOk();
+        $this->assertResponseContains('Exclusao');
+        $this->assertResponseContains('<td>' . $ids[1] . '</td>');
+        $this->get('/auditorias');
+        $this->assertResponseOk();
+    }
+
+    /**
+     * Se uma das entradas não pode ser excluída, nada é apagado, a auditoria não registra exclusão nenhuma (nem a
+     * das entradas anteriores a ela) e a tela mostra o erro.
+     *
+     * @return void
+     */
+    public function testDeleteQueFalhaNoMeioNaoApagaNemAudita(): void
+    {
+        $this->loginAsUser();
+        $idCategoria = $this->criaCategoriaComEntradas(3);
+        $entradas = $this->getTableLocator()->get('Entradas');
+        $tentativas = 0;
+        $entradas->getEventManager()->on('Model.beforeDelete', function (EventInterface $evento) use (&$tentativas): void {
+            if (++$tentativas === 2) {
+                $evento->stopPropagation();
+                $evento->setResult(false);
+            }
+        });
+
+        $this->post('/categorias/delete', ['id' => $idCategoria]);
+
+        $this->assertSame(2, $tentativas);
+        $this->assertRedirect(['action' => 'index']);
+        $this->assertFlashElement('flash/error');
+        $this->assertTrue($this->getTableLocator()->get('Categorias')->exists(['id' => $idCategoria]));
+        $this->assertSame(3, $entradas->find()->where(['categoria_id' => $idCategoria])->count());
+        $this->assertSame(0, $this->getTableLocator()->get('Auditorias')->find()->where(['acao' => 'exclusao'])->count());
+    }
+
+    /**
+     * A exclusão não decifra as entradas: uma ilegível não impede a exclusão da categoria e também é auditada.
+     *
+     * @return void
+     */
+    public function testDeleteComEntradaIlegivelExcluiEAudita(): void
+    {
+        $this->loginAsUser();
+        $entradas = $this->getTableLocator()->get('Entradas');
+        $entradas->updateAll(['titulo' => 'ilegivel', 'password' => 'ilegivel'], ['id' => 1]);
+
+        $this->post('/categorias/delete', ['id' => 1]);
+
+        $this->assertFlashMessage('Excluído com sucesso');
+        $this->assertFalse($entradas->exists(['id' => 1]));
+        $this->assertCount(1, $this->exclusoesAuditadas('entrada', [1]));
+    }
+
+    /**
      * O botão de excluir leva ao modal quantas entradas serão excluídas com a categoria. Sem entradas não há aviso.
      *
      * @return void
@@ -311,6 +404,25 @@ class CategoriasControllerTest extends TestCase
 
         $this->assertResponseContains('data-excluir-id="1"');
         $this->assertResponseNotContains('data-excluir-aviso');
+    }
+
+    /**
+     * @param string $contexto 'entrada' ou 'categoria'.
+     * @param array<int> $ids Os registros excluídos.
+     * @return array<\App\Model\Entity\Auditoria>
+     */
+    private function exclusoesAuditadas(string $contexto, array $ids): array
+    {
+        $registros = [];
+        $consulta = $this->getTableLocator()->get('Auditorias')->find()
+            ->where(['contexto' => $contexto, 'acao' => 'exclusao', 'id_entidade IN' => $ids])
+            ->orderBy(['id_entidade']);
+        foreach ($consulta as $registro) {
+            $this->assertInstanceOf(Auditoria::class, $registro);
+            $registros[] = $registro;
+        }
+
+        return $registros;
     }
 
     /**

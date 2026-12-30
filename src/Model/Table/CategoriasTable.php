@@ -54,8 +54,12 @@ class CategoriasTable extends Table
         // auditoria é imutável — guarda só o nome dos campos alterados.
         $this->adicionarAuditoria('categoria', mascararAlteracoes: true);
 
+        // As entradas são excluídas uma a uma pelo ORM, antes da categoria e na mesma transação: apagadas só pela
+        // chave estrangeira do banco (ON DELETE CASCADE), elas sumiriam sem registro na auditoria.
         $this->hasMany('Entradas', [
             'foreignKey' => 'categoria_id',
+            'dependent' => true,
+            'cascadeCallbacks' => true,
         ]);
 
         $this->_validatorClass = ValidatorKaw::class;
