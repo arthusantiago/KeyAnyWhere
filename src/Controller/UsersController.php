@@ -263,6 +263,8 @@ class UsersController extends AppController
                 if ($senhaAlterada) {
                     $recuperacao->avisarSenhaAlterada($user);
                     $this->finalizarTodasSessoes();
+                    // A sessão deste navegador também acabou: a mensagem fica numa nova, sem o login.
+                    $this->Authentication->logout();
                     $this->Flash->warning('Como sua senha foi alterada, você precisa logar novamente');
 
                     return $this->redirect(['action' => 'login']);
