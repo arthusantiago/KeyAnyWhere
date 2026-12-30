@@ -431,7 +431,8 @@ class CategoriasControllerTest extends TestCase
     {
         $this->loginAsUser();
         $entradas = $this->getTableLocator()->get('Entradas');
-        $entradas->updateAll(['titulo' => 'ilegivel', 'password' => 'ilegivel'], ['id' => 1]);
+        $ilegivel = str_repeat('x', 8);
+        $entradas->updateAll(['titulo' => $ilegivel, 'password' => $ilegivel], ['id' => 1]);
 
         $this->post('/categorias/delete', ['id' => 1]);
 
