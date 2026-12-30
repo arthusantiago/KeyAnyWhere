@@ -5,6 +5,10 @@ namespace App\Test\TestCase\Controller;
 
 use App\Model\Entity\Auditoria;
 use App\Model\Entity\Categoria;
+use Cake\Database\Connection;
+use Cake\Database\Exception\QueryException;
+use Cake\Datasource\ConnectionManager;
+use Cake\Event\EventInterface;
 use Cake\I18n\I18n;
 use Cake\TestSuite\IntegrationTestTrait;
 use Cake\TestSuite\TestCase;
@@ -252,6 +256,192 @@ class CategoriasControllerTest extends TestCase
     }
 
     /**
+     * Cada entrada apagada com a categoria tem na auditoria o mesmo registro que teria se fosse excluída sozinha
+     * (usuário, IP e só os nomes dos campos), além do registro da categoria. A tela mostra o registro da entrada,
+     * que não existe mais.
+     *
+     * @return void
+     */
+    public function testDeleteAuditaCadaEntradaDaCategoria(): void
+    {
+        $this->loginAsUser();
+        $this->configRequest(['environment' => ['REMOTE_ADDR' => '198.51.100.7']]);
+        $idCategoria = $this->criaCategoriaComEntradas(3);
+        $entradas = $this->getTableLocator()->get('Entradas');
+        $ids = $entradas->find()->where(['categoria_id' => $idCategoria])->orderBy(['id'])->all()->extract('id')->toList();
+
+        $this->post('/entradas/delete', ['id' => $ids[0]]);
+        $this->post('/categorias/delete', ['id' => $idCategoria]);
+
+        $this->assertFlashMessage('Excluído com sucesso');
+        $sozinha = $this->exclusoesAuditadas('entrada', [$ids[0]]);
+        $this->assertCount(1, $sozinha);
+        $this->assertSame(1, $sozinha[0]->usuario_id);
+        $this->assertSame('198.51.100.7', $sozinha[0]->ip_origem);
+        $junto = $this->exclusoesAuditadas('entrada', [$ids[1], $ids[2]]);
+        $this->assertCount(2, $junto);
+        foreach ($junto as $registro) {
+            $this->assertSame($sozinha[0]->usuario_id, $registro->usuario_id);
+            $this->assertSame($sozinha[0]->ip_origem, $registro->ip_origem);
+            $this->assertSame($sozinha[0]->alteracoes, $registro->alteracoes);
+            $this->assertArrayHasKey('titulo', (array)$registro->alteracoes);
+            foreach ((array)$registro->alteracoes as $valores) {
+                $this->assertSame(['antes' => '', 'depois' => ''], $valores);
+            }
+        }
+        $this->assertCount(1, $this->exclusoesAuditadas('categoria', [$idCategoria]));
+        $this->assertCount(0, $this->exclusoesAuditadas('entrada', [1]), 'A entrada de outra categoria não foi excluída.');
+
+        $this->get('/auditorias/view/' . $junto[0]->id);
+        $this->assertResponseOk();
+        $this->assertResponseContains('Exclusao');
+        $this->assertResponseContains('<td>' . $ids[1] . '</td>');
+        $this->get('/auditorias');
+        $this->assertResponseOk();
+    }
+
+    /**
+     * Se uma das entradas não pode ser excluída, nada é apagado, a auditoria não registra exclusão nenhuma (nem a
+     * das entradas anteriores a ela) e a tela mostra o erro.
+     *
+     * @return void
+     */
+    public function testDeleteQueFalhaNoMeioNaoApagaNemAudita(): void
+    {
+        $this->loginAsUser();
+        $idCategoria = $this->criaCategoriaComEntradas(3);
+        $entradas = $this->getTableLocator()->get('Entradas');
+        $tentativas = 0;
+        $entradas->getEventManager()->on('Model.beforeDelete', function (EventInterface $evento) use (&$tentativas): void {
+            if (++$tentativas === 2) {
+                $evento->stopPropagation();
+                $evento->setResult(false);
+            }
+        });
+
+        $this->post('/categorias/delete', ['id' => $idCategoria]);
+
+        $this->assertSame(2, $tentativas);
+        $this->assertRedirect(['action' => 'index']);
+        $this->assertFlashElement('flash/error');
+        $this->assertTrue($this->getTableLocator()->get('Categorias')->exists(['id' => $idCategoria]));
+        $this->assertSame(3, $entradas->find()->where(['categoria_id' => $idCategoria])->count());
+        $this->assertSame(0, $this->getTableLocator()->get('Auditorias')->find()->where(['acao' => 'exclusao'])->count());
+    }
+
+    /**
+     * Outra pessoa, ao mesmo tempo, move uma entrada para outra categoria e cria uma entrada nesta: a exclusão
+     * espera as duas mudanças. A entrada movida sobrevive e a criada é excluída com registro na auditoria.
+     *
+     * @return void
+     */
+    public function testDeleteEsperaEntradaMovidaECriadaAoMesmoTempo(): void
+    {
+        $this->loginAsUser();
+        $idCategoria = $this->criaCategoriaComEntradas(2);
+        $entradas = $this->getTableLocator()->get('Entradas');
+        $idMovida = (int)$entradas->find()->where(['categoria_id' => $idCategoria])->orderBy(['id'])->firstOrFail()->get('id');
+        // Outro processo, com conexão própria: só confirma a transação depois que a exclusão já começou.
+        $codigo = <<<'PHP'
+            $banco = new PDO(getenv('KAW_DSN'), getenv('KAW_USUARIO'), getenv('KAW_SENHA'));
+            $banco->beginTransaction();
+            $banco->exec('UPDATE entradas SET categoria_id = 1 WHERE id = ' . (int)$argv[1]);
+            echo $banco->query('INSERT INTO entradas (titulo, anotacoes, categoria_id, created, modified)
+                VALUES (\'x\', \'x\', ' . (int)$argv[2] . ', now(), now()) RETURNING id')->fetchColumn(), "\n";
+            usleep(500000);
+            $banco->commit();
+            PHP;
+        $config = ConnectionManager::get('test')->config();
+        $processo = proc_open(
+            [PHP_BINARY, '-r', $codigo, '--', (string)$idMovida, (string)$idCategoria],
+            [1 => ['pipe', 'w']],
+            $saida,
+            null,
+            [
+                'KAW_DSN' => sprintf(
+                    'pgsql:host=%s;port=%s;dbname=%s',
+                    $config['host'],
+                    $config['port'] ?? 5432,
+                    $config['database'],
+                ),
+                'KAW_USUARIO' => $config['username'],
+                'KAW_SENHA' => $config['password'],
+            ] + getenv(),
+        );
+        $this->assertIsResource($processo);
+        $idCriada = (int)fgets($saida[1]);
+        $this->assertGreaterThan(0, $idCriada);
+
+        $this->post('/categorias/delete', ['id' => $idCategoria]);
+
+        fclose($saida[1]);
+        $this->assertSame(0, proc_close($processo));
+        $this->assertFlashMessage('Excluído com sucesso');
+        $this->assertTrue($entradas->exists(['id' => $idMovida, 'categoria_id' => 1]));
+        $this->assertCount(0, $this->exclusoesAuditadas('entrada', [$idMovida]));
+        $this->assertFalse($entradas->exists(['id' => $idCriada]));
+        $this->assertCount(1, $this->exclusoesAuditadas('entrada', [$idCriada]));
+    }
+
+    /**
+     * Durante a exclusão, nenhuma entrada sai da categoria nem entra nela: a outra conexão fica esperando.
+     *
+     * @return void
+     */
+    public function testDeleteTravaACategoriaEAsEntradas(): void
+    {
+        $this->loginAsUser();
+        $idCategoria = $this->criaCategoriaComEntradas(2);
+        $entradas = $this->getTableLocator()->get('Entradas');
+        $idUltima = (int)$entradas->find()->where(['categoria_id' => $idCategoria])->orderByDesc('id')->firstOrFail()->get('id');
+        $outra = new Connection(ConnectionManager::get('test')->config());
+        $outra->execute("SET lock_timeout = '100ms'");
+        $resultados = [];
+        $tentar = function (string $sql) use ($outra): string {
+            try {
+                $outra->execute($sql);
+            } catch (QueryException $e) {
+                return (string)$e->getPrevious()?->getCode();
+            }
+
+            return 'passou';
+        };
+        $entradas->getEventManager()->on('Model.beforeDelete', function () use (&$resultados, $tentar, $idCategoria, $idUltima): void {
+            $resultados = $resultados ?: [
+                'mover' => $tentar('UPDATE entradas SET categoria_id = 1 WHERE id = ' . $idUltima),
+                'criar' => $tentar('INSERT INTO entradas (titulo, anotacoes, categoria_id, created, modified)
+                    VALUES (\'x\', \'x\', ' . $idCategoria . ', now(), now())'),
+            ];
+        });
+
+        $this->post('/categorias/delete', ['id' => $idCategoria]);
+
+        $outra->getDriver()->disconnect();
+        $this->assertFlashMessage('Excluído com sucesso');
+        // 55P03: lock_not_available, a trava não foi liberada no prazo.
+        $this->assertSame(['mover' => '55P03', 'criar' => '55P03'], $resultados);
+    }
+
+    /**
+     * A exclusão não decifra as entradas: uma ilegível não impede a exclusão da categoria e também é auditada.
+     *
+     * @return void
+     */
+    public function testDeleteComEntradaIlegivelExcluiEAudita(): void
+    {
+        $this->loginAsUser();
+        $entradas = $this->getTableLocator()->get('Entradas');
+        $ilegivel = str_repeat('x', 8);
+        $entradas->updateAll(['titulo' => $ilegivel, 'password' => $ilegivel], ['id' => 1]);
+
+        $this->post('/categorias/delete', ['id' => 1]);
+
+        $this->assertFlashMessage('Excluído com sucesso');
+        $this->assertFalse($entradas->exists(['id' => 1]));
+        $this->assertCount(1, $this->exclusoesAuditadas('entrada', [1]));
+    }
+
+    /**
      * O botão de excluir leva ao modal quantas entradas serão excluídas com a categoria. Sem entradas não há aviso.
      *
      * @return void
@@ -311,6 +501,25 @@ class CategoriasControllerTest extends TestCase
 
         $this->assertResponseContains('data-excluir-id="1"');
         $this->assertResponseNotContains('data-excluir-aviso');
+    }
+
+    /**
+     * @param string $contexto 'entrada' ou 'categoria'.
+     * @param array<int> $ids Os registros excluídos.
+     * @return array<\App\Model\Entity\Auditoria>
+     */
+    private function exclusoesAuditadas(string $contexto, array $ids): array
+    {
+        $registros = [];
+        $consulta = $this->getTableLocator()->get('Auditorias')->find()
+            ->where(['contexto' => $contexto, 'acao' => 'exclusao', 'id_entidade IN' => $ids])
+            ->orderBy(['id_entidade']);
+        foreach ($consulta as $registro) {
+            $this->assertInstanceOf(Auditoria::class, $registro);
+            $registros[] = $registro;
+        }
+
+        return $registros;
     }
 
     /**
