@@ -10,8 +10,10 @@ use ArrayObject;
 use Cake\Database\Expression\QueryExpression;
 use Cake\Event\EventInterface;
 use Cake\ORM\Query\SelectQuery;
+use Cake\ORM\RulesChecker;
 use Cake\ORM\Table;
 use Cake\Validation\Validator;
+use function Cake\I18n\__;
 
 /**
  * Categorias Model
@@ -36,6 +38,7 @@ use Cake\Validation\Validator;
 class CategoriasTable extends Table
 {
     use AuditavelTrait;
+    use RegistroExcluidoTrait;
 
     /**
      * Initialize method
@@ -88,6 +91,21 @@ class CategoriasTable extends Table
             ->checkXSS('nome', ValidatorKaw::mensagemErroPadrao('checkXSS', ['Nome']));
 
         return $validator;
+    }
+
+    /**
+     * Returns a rules checker object that will be used for validating
+     * application integrity.
+     *
+     * @param \Cake\ORM\RulesChecker $rules The rules object to be modified.
+     * @return \Cake\ORM\RulesChecker
+     */
+    public function buildRules(RulesChecker $rules): RulesChecker
+    {
+        return $this->recusarRegistroExcluido(
+            $rules,
+            __('Esta categoria foi excluída por outra pessoa. Nada foi salvo.'),
+        );
     }
 
     /**
@@ -157,11 +175,17 @@ class CategoriasTable extends Table
         foreach ($novaOrdenacao as $novaPosicao => $nomeCate) {
             $posicao = strripos($nomeCate, '-');
             $idCategoria = substr($nomeCate, ++$posicao);
-            $categoria = $this->get($idCategoria);
+            /** @var \App\Model\Entity\Categoria|null $categoria */
+            $categoria = $this->find()->where(['id' => $idCategoria])->first();
+            // Outra pessoa pode ter excluído a categoria depois da leitura da lista.
+            if ($categoria === null) {
+                continue;
+            }
             $categoria->posicao = $novaPosicao;
             // Reordenação interna, não é ação do usuário: sem isso, cada criação/edição de
-            // categoria geraria registros de 'edicao' a mais na auditoria.
-            $this->save($categoria, ['auditoria_acao' => false]);
+            // categoria geraria registros de 'edicao' a mais na auditoria. E sem as regras: uma
+            // categoria que outra pessoa acabou de excluir não precisa de posição.
+            $this->save($categoria, ['auditoria_acao' => false, 'checkRules' => false]);
             unset($nomeCate, $categoria);
         }
         unset($novaOrdenacao);

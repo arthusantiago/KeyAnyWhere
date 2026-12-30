@@ -106,6 +106,10 @@ class CategoriasController extends AppController
             if ($this->Categorias->save($categoria)) {
                 $this->Flash->success(__('Salvo com sucesso'));
                 $this->Categorias->reordenar();
+            } elseif ($this->Categorias->mensagemRegistroExcluido($categoria) !== null) {
+                $this->Flash->error($this->Categorias->mensagemRegistroExcluido($categoria));
+
+                return $this->redirect(['action' => 'index']);
             } else {
                 $this->Flash->error('', ['params' => ['mensagens' => $categoria->getErrors()]]);
             }

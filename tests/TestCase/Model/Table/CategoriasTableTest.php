@@ -245,6 +245,55 @@ class CategoriasTableTest extends TestCase
     }
 
     /**
+     * A reordenação é interna: grava as posições sem passar pelas regras, que travariam cada categoria.
+     *
+     * @return void
+     * @uses \App\Model\Table\CategoriasTable::reordenar()
+     */
+    public function testReordenarNaoPassaPelasRegras(): void
+    {
+        $this->Categorias->updateAll(['posicao' => 9], ['id' => 1]);
+        $regras = 0;
+        $this->Categorias->getEventManager()->on('Model.beforeRules', function () use (&$regras): void {
+            $regras++;
+        });
+
+        $this->Categorias->reordenar();
+
+        $this->assertSame(0, $regras);
+        $this->assertSame(0, $this->Categorias->get(1)->posicao);
+    }
+
+    /**
+     * Outra pessoa exclui uma categoria depois que a lista foi lida: ela é pulada, e as outras ganham a posição.
+     *
+     * @return void
+     * @uses \App\Model\Table\CategoriasTable::reordenar()
+     */
+    public function testReordenarPulaCategoriaExcluidaDuranteAReordenacao(): void
+    {
+        $abelha = $this->Categorias->saveOrFail($this->Categorias->newEntity(['nome' => 'Abelha']));
+        $zebra = $this->Categorias->saveOrFail($this->Categorias->newEntity(['nome' => 'Zebra']));
+        $this->Categorias->updateAll(['posicao' => 9], []);
+        $consultas = 0;
+        $this->Categorias->getEventManager()->on(
+            'Model.beforeFind',
+            function () use (&$consultas, $abelha): void {
+                // A primeira consulta lê a lista; a exclusão acontece logo depois dela.
+                if (++$consultas === 2) {
+                    $this->Categorias->getConnection()->delete('categorias', ['id' => $abelha->id]);
+                }
+            },
+        );
+
+        $this->Categorias->reordenar();
+
+        $this->assertFalse($this->Categorias->exists(['id' => $abelha->id]));
+        $this->assertSame(1, $this->Categorias->get(1)->posicao);
+        $this->assertSame(2, $this->Categorias->get($zebra->id)->posicao);
+    }
+
+    /**
      * Test validationDefault method
      *
      * @return void

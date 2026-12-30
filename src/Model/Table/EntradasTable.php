@@ -6,9 +6,12 @@ namespace App\Model\Table;
 use App\Auditoria\AuditavelTrait;
 use App\Model\Custom\ValidatorKaw;
 use App\Model\Entity\Entrada;
+use ArrayObject;
+use Cake\Event\EventInterface;
 use Cake\ORM\RulesChecker;
 use Cake\ORM\Table;
 use Cake\Validation\Validator;
+use function Cake\I18n\__;
 
 /**
  * Entradas Model
@@ -34,6 +37,7 @@ use Cake\Validation\Validator;
 class EntradasTable extends Table
 {
     use AuditavelTrait;
+    use RegistroExcluidoTrait;
 
     /**
      * Initialize method
@@ -180,6 +184,30 @@ class EntradasTable extends Table
     }
 
     /**
+     * Trava a categoria escolhida até o fim da transação, antes de a regra `existsIn` conferir se ela existe. Se
+     * outra pessoa a está excluindo, espera a exclusão terminar; sem isso, a regra a acharia, e a gravação falharia
+     * na chave estrangeira do banco. É a mesma trava que a chave estrangeira usa: não segura quem edita a categoria.
+     *
+     * A categoria é travada antes da entrada, na mesma ordem da exclusão (`CategoriasTable::beforeDelete()`), para
+     * uma não travar a outra.
+     *
+     * @param \Cake\Event\EventInterface<\Cake\ORM\Table> $event
+     * @param \App\Model\Entity\Entrada $entrada
+     * @param \ArrayObject<string, mixed> $options
+     * @return void
+     */
+    public function beforeRules(EventInterface $event, Entrada $entrada, ArrayObject $options): void
+    {
+        if ($entrada->isDirty('categoria_id')) {
+            $this->Categorias->find()
+                ->select(['id'])
+                ->where(['id IS' => $entrada->categoria_id])
+                ->epilog('FOR KEY SHARE')
+                ->toArray();
+        }
+    }
+
+    /**
      * Returns a rules checker object that will be used for validating
      * application integrity.
      *
@@ -197,7 +225,10 @@ class EntradasTable extends Table
             ['errorField' => 'categoria_id'],
         );
 
-        return $rules;
+        return $this->recusarRegistroExcluido(
+            $rules,
+            __('Esta entrada foi excluída por outra pessoa. Nada foi salvo.'),
+        );
     }
 
     /**

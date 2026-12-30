@@ -23,6 +23,7 @@ class CategoriasControllerTest extends TestCase
     use IntegrationTestTrait;
     use CsrfTestTrait;
     use AuthenticatedTestTrait;
+    use OutraPessoaExcluiTrait;
 
     /**
      * Fixtures
@@ -439,6 +440,27 @@ class CategoriasControllerTest extends TestCase
         $this->assertFlashMessage('Excluído com sucesso');
         $this->assertFalse($entradas->exists(['id' => 1]));
         $this->assertCount(1, $this->exclusoesAuditadas('entrada', [1]));
+    }
+
+    /**
+     * Outra pessoa está excluindo a categoria quando a edição é salva: a tela diz que nada foi salvo, a auditoria
+     * não registra edição e a volta é para a lista de categorias.
+     *
+     * @return void
+     */
+    public function testEditDeCategoriaSendoExcluidaNaoDizQueSalvou(): void
+    {
+        $this->loginAsUser();
+        $terminar = $this->outraPessoaExclui('categorias', 1);
+
+        $this->post('/categorias/edit/1', ['nome' => 'Nome novo']);
+
+        $terminar();
+        $this->assertFlashMessage('Esta categoria foi excluída por outra pessoa. Nada foi salvo.');
+        $this->assertFlashElement('flash/error');
+        $this->assertRedirect(['action' => 'index']);
+        $this->assertSame(0, $this->getTableLocator()->get('Categorias')->find()->count());
+        $this->assertSame(0, $this->getTableLocator()->get('Auditorias')->find()->count());
     }
 
     /**

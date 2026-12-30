@@ -508,6 +508,12 @@ msgstr "No fue posible leer este dato. Avise al administrador del sistema."
 msgid "Não foi possível ler os dados guardados, e por isso a edição não abriu. Nada foi alterado. Avise o administrador do sistema."
 msgstr "No fue posible leer los datos guardados, y por eso la edición no se abrió. No se modificó nada. Avise al administrador del sistema."
 
+msgid "Esta entrada foi excluída por outra pessoa. Nada foi salvo."
+msgstr "Otra persona eliminó esta entrada. No se guardó nada."
+
+msgid "Esta categoria foi excluída por outra pessoa. Nada foi salvo."
+msgstr "Otra persona eliminó esta categoría. No se guardó nada."
+
 ##################### Recuperação de senha #####################
 msgid "Esqueci minha senha"
 msgstr "Olvidé mi contraseña"
