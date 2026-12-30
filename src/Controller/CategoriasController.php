@@ -55,7 +55,7 @@ class CategoriasController extends AppController
     public function index()
     {
         $query = $this->Categorias
-        ->find('all')
+        ->find('comQuantidadeEntradas')
         ->orderBy(['posicao']);
 
         $query = $this->paginate($query, ['limit' => 11]);

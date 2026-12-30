@@ -31,6 +31,7 @@ $url = $this->Url->build([
       <div class="modal-body">
         <br>
         <p><?=__('Você tem certeza que deseja excluir?')?></p>
+        <p class="text-danger d-none" id="avisoExclusao"></p>
         <?= $this->Form->create(null, ['url' => $url, 'id' => 'formModalExcluirRegistro']); ?>
           <input type="hidden" id="idExclusao" name="id" value="">
           <input type="hidden" name="_csrfToken" autocomplete="off" value="<?=$csrfToken?>">

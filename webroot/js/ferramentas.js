@@ -49,6 +49,12 @@ function modalExcluir(event)
 		.getElementById(nomeModal)
 		.querySelector('#idExclusao')
 		.setAttribute('value', id);
+
+	// O aviso é opcional. Sem ele, limpa e esconde o que ficou da abertura anterior
+	let aviso = button.getAttribute('data-excluir-aviso') ?? '';
+	let elementoAviso = document.getElementById(nomeModal).querySelector('#avisoExclusao');
+	elementoAviso.textContent = aviso;
+	elementoAviso.classList.toggle('d-none', aviso === '');
 }
 /* Aplicando o manipulador de evento no elemento HTML*/
 document

@@ -5,6 +5,7 @@ namespace App\Test\TestCase\Controller;
 
 use App\Model\Entity\Auditoria;
 use App\Model\Entity\Categoria;
+use Cake\I18n\I18n;
 use Cake\TestSuite\IntegrationTestTrait;
 use Cake\TestSuite\TestCase;
 
@@ -230,6 +231,127 @@ class CategoriasControllerTest extends TestCase
 
         $this->assertResponseSuccess();
         $this->assertFalse($categorias->exists(['id' => 1]));
+    }
+
+    /**
+     * Excluir uma categoria leva junto as entradas dela, e só as dela.
+     *
+     * @return void
+     */
+    public function testDeleteApagaAsEntradasDaCategoria(): void
+    {
+        $this->loginAsUser();
+        $outra = $this->criaCategoriaComEntradas(1);
+        $entradas = $this->getTableLocator()->get('Entradas');
+
+        $this->post('/categorias/delete', ['id' => 1]);
+
+        $this->assertResponseSuccess();
+        $this->assertSame(0, $entradas->find()->where(['categoria_id' => 1])->count());
+        $this->assertSame(1, $entradas->find()->where(['categoria_id' => $outra])->count());
+    }
+
+    /**
+     * O botão de excluir leva ao modal quantas entradas serão excluídas com a categoria. Sem entradas não há aviso.
+     *
+     * @return void
+     */
+    public function testIndexAvisaQuantasEntradasSeraoExcluidas(): void
+    {
+        $this->loginAsUser();
+        $comTres = $this->criaCategoriaComEntradas(3);
+        $vazia = $this->criaCategoriaComEntradas(0);
+
+        $this->get('/categorias');
+
+        $this->assertResponseOk();
+        $this->assertSame(
+            '1 entrada desta categoria também será excluída, com a senha dela. Isso não pode ser desfeito.',
+            $this->avisoDaExclusao(1),
+        );
+        $this->assertSame(
+            '3 entradas desta categoria também serão excluídas, com as senhas delas. Isso não pode ser desfeito.',
+            $this->avisoDaExclusao($comTres),
+        );
+        $this->assertNull($this->avisoDaExclusao($vazia));
+    }
+
+    /**
+     * O aviso sai no idioma da instalação, no singular e no plural.
+     *
+     * @return void
+     */
+    public function testIndexAvisaEmEspanhol(): void
+    {
+        $this->loginAsUser();
+        $comDuas = $this->criaCategoriaComEntradas(2);
+        $idioma = I18n::getLocale();
+        I18n::setLocale('es');
+
+        try {
+            $this->get('/categorias');
+        } finally {
+            I18n::setLocale($idioma);
+        }
+
+        $this->assertStringStartsWith('También se eliminará 1 entrada ', (string)$this->avisoDaExclusao(1));
+        $this->assertStringStartsWith('También se eliminarán 2 entradas ', (string)$this->avisoDaExclusao($comDuas));
+    }
+
+    /**
+     * O aviso é opcional: a exclusão de uma entrada usa o mesmo botão e o mesmo modal, sem ele.
+     *
+     * @return void
+     */
+    public function testListagemEntradasNaoTemAvisoNaExclusao(): void
+    {
+        $this->loginAsUser();
+
+        $this->get('/categorias/listagem-entradas/1');
+
+        $this->assertResponseContains('data-excluir-id="1"');
+        $this->assertResponseNotContains('data-excluir-aviso');
+    }
+
+    /**
+     * @param int $quantidade Quantas entradas a categoria terá.
+     * @return int O id da categoria.
+     */
+    private function criaCategoriaComEntradas(int $quantidade): int
+    {
+        $categorias = $this->getTableLocator()->get('Categorias');
+        $categoria = $categorias->saveOrFail($categorias->newEntity(['nome' => 'Categoria com ' . $quantidade]));
+        $id = (int)$categoria->get('id');
+        $entradas = $this->getTableLocator()->get('Entradas');
+        for ($i = 1; $i <= $quantidade; $i++) {
+            $entradas->saveOrFail($entradas->newEntity([
+                'titulo' => 'Entrada ' . $i,
+                'username' => 'usuario',
+                'password' => 'Senha' . $i,
+                'link' => '',
+                'anotacoes' => '',
+                'categoria_id' => $id,
+            ]));
+        }
+
+        return $id;
+    }
+
+    /**
+     * O aviso no botão de excluir da categoria, na última resposta.
+     *
+     * @param int $id O id da categoria.
+     * @return string|null Nulo se o botão não tem aviso.
+     */
+    private function avisoDaExclusao(int $id): ?string
+    {
+        $botao = '/<a [^>]*data-excluir-id="' . $id . '"[^>]*>/';
+        $this->assertMatchesRegularExpression($botao, $this->_getBodyAsString());
+        preg_match($botao, $this->_getBodyAsString(), $tag);
+
+        return preg_match('/data-excluir-aviso="([^"]*)"/', $tag[0] ?? '', $aviso) === 1
+            ? html_entity_decode($aviso[1])
+            : null;
     }
 
     /**

@@ -20,6 +20,7 @@ use Cake\Core\Exception\CakeException;
   * @param string $idRegistro (Obrigatório) ID do registro que será excluído
   * @param string $texto (Opcional) Texto do botão
   * @param string $tipo (Opcional) Tipo do botão
+  * @param string $aviso (Opcional) Texto exibido no modal, abaixo da pergunta. Ex: o que mais será excluído
 **/
 
 if (!$idRegistro) {
@@ -33,6 +34,9 @@ $texto = $texto ?? 'Excluir';
 $tipo = $tipo ?? 'dropdown-item';
 $atributosHtmlBotao = '';
 
+// Aviso exibido no modal
+$aviso = $aviso ?? '';
+
 switch ($tipo) {
   case 'dropdown-item':
     $atributosHtmlBotao = 'class="dropdown-item text-danger btnExcluir" ';
@@ -43,6 +47,6 @@ switch ($tipo) {
     break;
 }
 ?>
-<a <?=$atributosHtmlBotao?> href="#" data-excluir-id="<?=$idRegistro?>" data-excluir-modal="modalExcluirRegistro">
+<a <?=$atributosHtmlBotao?> href="#" data-excluir-id="<?=$idRegistro?>" data-excluir-modal="modalExcluirRegistro"<?=$aviso !== '' ? ' data-excluir-aviso="' . h($aviso) . '"' : ''?>>
   <i class="bi bi-trash2"></i><?=__($texto)?>
 </a>
