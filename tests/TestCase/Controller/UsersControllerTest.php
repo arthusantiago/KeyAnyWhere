@@ -860,6 +860,7 @@ class UsersControllerTest extends TestCase
         $mensagens = $_SESSION['Flash']['flash'] ?? [];
         $this->assertCount(1, $mensagens, 'Só o aviso de novo login deveria aparecer.');
         $this->assertSame('flash/warning', $mensagens[0]['element']);
+        $this->assertArrayNotHasKey('Auth', $_SESSION, 'a mensagem fica numa sessão sem o login');
     }
 
     /**

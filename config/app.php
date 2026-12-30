@@ -492,7 +492,7 @@ return [
     'Session' => [
         'defaults' => 'database',
         'handler' => [
-            'engine' => 'DatabaseSession',
+            'engine' => 'SessaoNoBanco',
             'model' => 'Sessions'
         ],
         'timeout' => 240,

@@ -45,6 +45,11 @@ deptrac:
       collectors:
         - type: classLike
           value: '^App\\Middleware\\.*'
+    # O handler da sessão (Session.handler do app.php), criado pelo CakePHP antes da aplicação.
+    - name: Sessao
+      collectors:
+        - type: classLike
+          value: '^App\\Http\\Session\\.*'
     # O ValidatorKaw é usado pelas Tables (`_validatorClass`).
     # Serviços: os com interface no container (trocáveis por um plugin), que usam as Tables, e os
     # auxiliares dos controllers (ex.: DadosCadastro2fa).
@@ -103,6 +108,7 @@ deptrac:
     # Um comando chama as mesmas regras que as telas.
     Console: [Service, Table, Entity, Nucleo, Externas]
     Middleware: [Table, Entity, Nucleo, Externas]
+    Sessao: [Externas]
     View: [Entity, Nucleo, Externas]
     Cell: [View, Table, Entity, Nucleo, Externas]
     Service: [Mailer, Table, Entity, Nucleo, Externas]
