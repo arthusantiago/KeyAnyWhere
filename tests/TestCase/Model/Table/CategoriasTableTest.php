@@ -4,6 +4,7 @@ declare(strict_types=1);
 namespace App\Test\TestCase\Model\Table;
 
 use App\Model\Entity\Auditoria;
+use App\Model\Entity\Categoria;
 use App\Model\Table\CategoriasTable;
 use Authentication\Identity;
 use Cake\Http\ServerRequest;
@@ -367,5 +368,26 @@ class CategoriasTableTest extends TestCase
             ->first();
 
         $this->assertInstanceOf(Auditoria::class, $registro, 'Nenhum registro de auditoria de exclusão foi criado.');
+    }
+
+    /**
+     * A listagem recebe a quantidade de entradas de cada categoria, com os campos de sempre e sem as entradas.
+     *
+     * @return void
+     */
+    public function testFindComQuantidadeEntradas(): void
+    {
+        $vazia = $this->Categorias->saveOrFail($this->Categorias->newEntity(['nome' => 'Categoria Vazia']));
+
+        $query = $this->Categorias->find('comQuantidadeEntradas')->orderBy(['Categorias.id']);
+        [$comUma, $semNenhuma] = $query->all()->toList();
+
+        $this->assertSame(2, $query->count());
+        $this->assertInstanceOf(Categoria::class, $comUma);
+        $this->assertSame(1, $comUma->quantidade_entradas);
+        $this->assertSame('Categoria de Teste', $comUma->nomeExibicao());
+        $this->assertFalse($comUma->has('entradas'));
+        $this->assertSame($vazia->get('id'), $semNenhuma->get('id'));
+        $this->assertSame(0, $semNenhuma->get('quantidade_entradas'));
     }
 }

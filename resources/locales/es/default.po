@@ -5,6 +5,7 @@ msgstr ""
 "Content-Type: text/plain; charset=UTF-8\n"
 "Content-Transfer-Encoding: 8bit\n"
 "Language: es\n"
+"Plural-Forms: nplurals=2; plural=(n != 1);\n"
 
 ##################### Acoes do sistema e outros #####################
 msgid "Salvar"
@@ -63,6 +64,11 @@ msgstr "Contraseña"
 
 msgid "Você tem certeza que deseja excluir?"
 msgstr "¿Está seguro de que desea eliminar?"
+
+msgid "{0} entrada desta categoria também será excluída, com a senha dela. Isso não pode ser desfeito."
+msgid_plural "{0} entradas desta categoria também serão excluídas, com as senhas delas. Isso não pode ser desfeito."
+msgstr[0] "También se eliminará {0} entrada de esta categoría, con su contraseña. Esto no se puede deshacer."
+msgstr[1] "También se eliminarán {0} entradas de esta categoría, con sus contraseñas. Esto no se puede deshacer."
 
 msgid "Cancelar"
 msgstr "Cancelar"

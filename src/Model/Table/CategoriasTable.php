@@ -5,6 +5,8 @@ namespace App\Model\Table;
 
 use App\Auditoria\AuditavelTrait;
 use App\Model\Custom\ValidatorKaw;
+use Cake\Database\Expression\QueryExpression;
+use Cake\ORM\Query\SelectQuery;
 use Cake\ORM\Table;
 use Cake\Validation\Validator;
 
@@ -79,6 +81,25 @@ class CategoriasTable extends Table
             ->checkXSS('nome', ValidatorKaw::mensagemErroPadrao('checkXSS', ['Nome']));
 
         return $validator;
+    }
+
+    /**
+     * Traz com cada categoria a quantidade de entradas dela (`quantidade_entradas`), contada pelo banco na mesma
+     * consulta: nenhuma entrada é lida.
+     *
+     * @param \Cake\ORM\Query\SelectQuery<\App\Model\Entity\Categoria> $query
+     * @return \Cake\ORM\Query\SelectQuery<\App\Model\Entity\Categoria>
+     */
+    public function findComQuantidadeEntradas(SelectQuery $query): SelectQuery
+    {
+        $quantidade = $this->Entradas->find();
+        $quantidade
+            ->select([$quantidade->func()->count('*')])
+            ->where(fn(QueryExpression $exp) => $exp->equalFields('Entradas.categoria_id', 'Categorias.id'));
+
+        return $query
+            ->select(['quantidade_entradas' => $quantidade])
+            ->enableAutoFields();
     }
 
     /**
