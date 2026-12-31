@@ -16,13 +16,14 @@ O KeyAnyWhere (KAW) é um gerenciador de credenciais de acesso, como usuários, 
 
 As duas edições têm as mesmas funcionalidades. A diferença é quem cuida do servidor.
 
-| | Versão hospedada | Edição comunitária (este repositório) |
+| | Versão paga | Edição comunitária (este repositório) |
 |---|---|---|
 | Onde roda | Nos servidores da Curie Tecnologia | Na sua própria infraestrutura |
-| Servidor, atualizações e cópias de segurança | Por nossa conta | Por sua conta |
+| Servidor, atualizações e cópias de segurança | Por conta da Curie Tecnologia | Por sua conta |
 | Código | Fechado | Aberto (licença MIT) |
-| Preço | 60 dias grátis, sem cartão; depois R$ 10,00 por mês | Gratuito |
-| Como começar | Crie a conta em [keyanywhere.com.br](https://keyanywhere.com.br/) | Siga a [wiki](https://github.com/arthusantiago/KeyAnyWhere/wiki) |
+| Como começar | Acesse [keyanywhere.com.br](https://keyanywhere.com.br/) | Siga a [wiki](https://github.com/arthusantiago/KeyAnyWhere/wiki) |
+
+Na versão paga, toda a infraestrutura fica por conta da Curie Tecnologia, em troca de um pagamento. Saiba mais em [keyanywhere.com.br](https://keyanywhere.com.br/).
 
 ### Princípios
 
@@ -78,13 +79,14 @@ KeyAnyWhere (KAW) is a manager for access credentials such as usernames, passwor
 
 Both editions have the same features. The difference is who takes care of the server.
 
-| | Hosted edition | Community edition (this repository) |
+| | Paid edition | Community edition (this repository) |
 |---|---|---|
 | Where it runs | On Curie Tecnologia's servers | On your own infrastructure |
-| Server, upgrades and backups | Taken care of for you | Up to you |
+| Server, upgrades and backups | Up to Curie Tecnologia | Up to you |
 | Code | Closed source | Open source (MIT license) |
-| Price | 60-day free trial, no credit card; then R$ 10.00 (Brazilian reais) a month | Free |
-| How to start | Sign up at [keyanywhere.com.br](https://keyanywhere.com.br/) | Follow the [wiki](https://github.com/arthusantiago/KeyAnyWhere/wiki) |
+| How to start | Visit [keyanywhere.com.br](https://keyanywhere.com.br/) | Follow the [wiki](https://github.com/arthusantiago/KeyAnyWhere/wiki) |
+
+In the paid edition, Curie Tecnologia takes care of the whole infrastructure in exchange for a payment. Learn more at [keyanywhere.com.br](https://keyanywhere.com.br/).
 
 ### Principles
 
