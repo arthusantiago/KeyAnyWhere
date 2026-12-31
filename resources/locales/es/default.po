@@ -101,7 +101,7 @@ msgid "Navegador"
 msgstr "Navegador"
 
 msgid "Criado em"
-msgstr "Creado en"
+msgstr "Creado el"
 
 msgid "Última atividade"
 msgstr "Última actividad"
@@ -273,7 +273,7 @@ msgid "A sessão não foi localizada para exclusão"
 msgstr "No se encontró la sesión para eliminar"
 
 msgid "Como a senha foi alterada, todas as suas sessões foram encerradas"
-msgstr "Como la contraseña fue cambiada, todas sus sesiones fueron cerradas."
+msgstr "Como la contraseña fue cambiada, todas sus sesiones fueron cerradas"
 
 msgid "Como sua senha foi alterada, você precisa logar novamente"
 msgstr "Como su contraseña fue cambiada, necesita iniciar sesión nuevamente"
@@ -336,7 +336,7 @@ msgid "Bem-vindo KeyAnyWhere!"
 msgstr "¡Bienvenido a KeyAnyWhere!"
 
 msgid "Neste tutorial de duas etapas vamos realizar a configuração inicial da ferramenta."
-msgstr "En este tutorial de dos pasos vamos realizar la configuración inicial de la herramienta."
+msgstr "En este tutorial de dos pasos vamos a realizar la configuración inicial de la herramienta."
 
 msgid "Usuário de acesso"
 msgstr "Usuario de acceso"
@@ -351,7 +351,7 @@ msgid "Para ativar o Segundo Fator de Autenticação do usuário <strong>{0} ({1
 msgstr "Para activar el Segundo Factor de Autenticación del usuario <strong>{0} ({1})</strong>, escanee el código QR con la aplicación de 2FA elegida"
 
 msgid "Não se preocupe se não puder escanear o QRCode agora. Você poderá abrir e fechar esta tela a qualquer momento"
-msgstr "No te preocupes si no puedes escanear el código QR ahora. Podrás abrir y cerrar esta pantalla en cualquier momento"
+msgstr "No se preocupe si no puede escanear el código QR ahora. Podrá abrir y cerrar esta pantalla en cualquier momento"
 
 ##################### validation da model #####################
 
@@ -419,7 +419,7 @@ msgid "A senha não atende aos requisitos mínimos de segurança"
 msgstr "La contraseña no cumple con los requisitos mínimos de seguridad"
 
 msgid "A secret do 2FA coincidiu com outra. Tente novamente."
-msgstr "El secreto del 2FA coincidió con otro. Intenta nuevamente."
+msgstr "El secreto del 2FA coincidió con otro. Intente nuevamente."
 
 ##################### Configurações gerais e 2FA manual #####################
 msgid "Categoria"
@@ -646,3 +646,245 @@ msgstr "Enlace para recuperar el acceso de un administrador"
 
 msgid "Acesso de administrador recuperado com um segundo fator novo"
 msgstr "Acceso de administrador recuperado con un segundo factor nuevo"
+
+##################### Textos do JavaScript (element/textosJs.php) #####################
+msgid "Não localizado"
+msgstr "No encontrado"
+
+msgid "Buscando..."
+msgstr "Buscando..."
+
+msgid "Digite no mínimo {0} caracteres"
+msgstr "Escriba al menos {0} caracteres"
+
+msgid "QR Code do segundo fator de autenticação"
+msgstr "Código QR del segundo factor de autenticación"
+
+msgid "Esta entrada não tem usuário cadastrado."
+msgstr "Esta entrada no tiene un usuario registrado."
+
+msgid "Esta entrada não tem senha cadastrada."
+msgstr "Esta entrada no tiene una contraseña registrada."
+
+msgid "Usuário copiado"
+msgstr "Usuario copiado"
+
+msgid "Senha copiada"
+msgstr "Contraseña copiada"
+
+msgid "Funcionalidade não suportada"
+msgstr "Funcionalidad no compatible"
+
+msgid "Seu navegador não permite cópia automática para área de transferência."
+msgstr "Su navegador no permite copiar automáticamente al portapapeles."
+
+msgid "Erro ao copiar para área de transferência."
+msgstr "Error al copiar al portapapeles."
+
+msgid "Solução: navegue até a entrada desejada e copie o conteúdo usando Ctrl+C."
+msgstr "Solución: vaya a la entrada deseada y copie el contenido con Ctrl+C."
+
+msgid "Detalhes técnicos"
+msgstr "Detalles técnicos"
+
+##################### Textos das telas #####################
+msgid "Abrir link"
+msgstr "Abrir enlace"
+
+msgid "Administrador"
+msgstr "Administrador"
+
+msgid "Caminho da página"
+msgstr "Ruta de la página"
+
+msgid "{0} de {1}"
+msgstr "{0} de {1}"
+
+msgid "{0} e {1}"
+msgstr "{0} y {1}"
+
+msgid "Fulano Silva"
+msgstr "Juan Pérez"
+
+msgid "seu@email.com"
+msgstr "su@email.com"
+
+##################### Auditoria, eventos de segurança e sessões #####################
+
+msgid "Configuração"
+msgstr "Configuración"
+
+msgid "Recuperação de administrador"
+msgstr "Recuperación de administrador"
+
+msgid "Criação"
+msgstr "Creación"
+
+msgid "Edição"
+msgstr "Edición"
+
+msgid "Exclusão"
+msgstr "Eliminación"
+
+msgid "Geração"
+msgstr "Generación"
+
+msgid "Cancelamento"
+msgstr "Cancelación"
+
+msgid "Conclusão"
+msgstr "Finalización"
+
+msgid "Posição"
+msgstr "Posición"
+
+msgid "Chave do segundo fator"
+msgstr "Clave del segundo factor"
+
+msgid "Segundo fator ativo"
+msgstr "Segundo factor activo"
+
+msgid "Último código do segundo fator"
+msgstr "Último código del segundo factor"
+
+msgid "Valor"
+msgstr "Valor"
+
+msgid "Identificação do link"
+msgstr "Identificación del enlace"
+
+msgid "Validade"
+msgstr "Vencimiento"
+
+msgid "Permite criar outra senha"
+msgstr "Permite crear otra contraseña"
+
+msgid "{0} - {1} ({2}) por {3}"
+msgstr "{0} - {1} ({2}) por {3}"
+
+msgid "Desconhecido"
+msgstr "Desconocido"
+
+##################### Exceções e comandos do servidor #####################
+msgid "Uma string maliciosa do tipo XSS foi detectada"
+msgstr "Se detectó una cadena maliciosa de tipo XSS"
+
+msgid "Nada foi alterado."
+msgstr "No se modificó nada."
+
+msgid "Gera um link para o administrador que perdeu o segundo fator cadastrar outro celular."
+msgstr "Genera un enlace para que el administrador que perdió el segundo factor registre otro celular."
+
+msgid "O link vale 1 hora e só uma vez; gerar outro invalida o anterior. Ele pede a senha atual do administrador ou, com --nova-senha, permite criar outra. Se o administrador entrar no sistema com o segundo fator antigo, o link deixa de valer."
+msgstr "El enlace vale por 1 hora y una sola vez; generar otro invalida el anterior. Pide la contraseña actual del administrador o, con --nova-senha, permite crear otra. Si el administrador inicia sesión en el sistema con el segundo factor antiguo, el enlace deja de valer."
+
+msgid "E-mail do administrador. Só é preciso se houver mais de um."
+msgstr "Correo electrónico del administrador. Solo es necesario si hay más de uno."
+
+msgid "Troca o e-mail do administrador antes de gerar o link."
+msgstr "Cambia el correo electrónico del administrador antes de generar el enlace."
+
+msgid "O link permite criar outra senha: quem o tiver entra na conta."
+msgstr "El enlace permite crear otra contraseña: quien lo tenga entra en la cuenta."
+
+msgid "Endereço da instalação (https://...). Sem ela, vale o APP_FULL_BASE_URL."
+msgstr "Dirección de la instalación (https://...). Sin ella, vale APP_FULL_BASE_URL."
+
+msgid "Só cancela o link em aberto."
+msgstr "Solo cancela el enlace vigente."
+
+msgid "Administrador: {0}"
+msgstr "Administrador: {0}"
+
+msgid "Link: {0}"
+msgstr "Enlace: {0}"
+
+msgid "Vale até {0} ({1}), uma vez. O link anterior, se havia, não vale mais."
+msgstr "Vale hasta {0} ({1}), una sola vez. El enlace anterior, si lo había, ya no vale."
+
+msgid "Quem abrir o link cria outra senha e entra na conta: entregue-o só ao administrador."
+msgstr "Quien abra el enlace crea otra contraseña y entra en la cuenta: entréguelo solo al administrador."
+
+msgid "O link pede a senha atual. Se ela também foi perdida, rode de novo com --nova-senha."
+msgstr "El enlace pide la contraseña actual. Si también se perdió, ejecute de nuevo con --nova-senha."
+
+msgid "Use --cancelar sem --email-novo nem --nova-senha."
+msgstr "Use --cancelar sin --email-novo ni --nova-senha."
+
+msgid "Link cancelado."
+msgstr "Enlace cancelado."
+
+msgid "Não havia um link em aberto."
+msgstr "No había un enlace vigente."
+
+msgid "Informe o endereço da instalação em --url (https://...) ou configure o APP_FULL_BASE_URL."
+msgstr "Indique la dirección de la instalación en --url (https://...) o configure APP_FULL_BASE_URL."
+
+msgid "O endereço de --url precisa ser só https:// e o nome do servidor, como https://senhas.exemplo.com."
+msgstr "La dirección de --url debe ser solo https:// y el nombre del servidor, como https://senhas.exemplo.com."
+
+msgid "A configuração inicial ainda não terminou. Termine-a pela tela, com o token da instalação."
+msgstr "La configuración inicial aún no terminó. Termínela en la pantalla, con el token de la instalación."
+
+msgid "O e-mail novo é igual ao atual do administrador."
+msgstr "El correo electrónico nuevo es igual al actual del administrador."
+
+msgid "O e-mail novo não é válido."
+msgstr "El correo electrónico nuevo no es válido."
+
+msgid "O e-mail novo já é de outro usuário."
+msgstr "El correo electrónico nuevo ya es de otro usuario."
+
+msgid "Há mais de um administrador. Informe o e-mail dele."
+msgstr "Hay más de un administrador. Indique su correo electrónico."
+
+msgid "Não há um administrador."
+msgstr "No hay un administrador."
+
+msgid "Não há um usuário com esse e-mail."
+msgstr "No hay un usuario con ese correo electrónico."
+
+msgid "Esse usuário não é administrador. Quem cadastra o segundo fator dele de novo é um administrador, na tela Usuários."
+msgstr "Ese usuario no es administrador. Quien vuelve a registrar su segundo factor es un administrador, en la pantalla Usuarios."
+
+msgid "Esse usuário não é mais um administrador."
+msgstr "Ese usuario ya no es un administrador."
+
+msgid "O e-mail do administrador não pôde ser trocado."
+msgstr "No se pudo cambiar el correo electrónico del administrador."
+
+msgid "Cifra o cofre de novo com outra KEY_CRIPTOGRAFIC."
+msgstr "Vuelve a cifrar la bóveda con otra KEY_CRIPTOGRAFIC."
+
+msgid "Lê a chave atual de KEY_CRIPTOGRAFIC e a nova de KEY_CRIPTOGRAFIC_NOVA. Faça um backup do banco e tire a aplicação do ar antes. Depois, ponha a chave nova em KEY_CRIPTOGRAFIC e guarde a antiga enquanto existir um backup feito com ela."
+msgstr "Lee la clave actual de KEY_CRIPTOGRAFIC y la nueva de KEY_CRIPTOGRAFIC_NOVA. Antes, haga una copia de seguridad de la base de datos y ponga la aplicación fuera de línea. Después, ponga la clave nueva en KEY_CRIPTOGRAFIC y guarde la antigua mientras exista una copia de seguridad hecha con ella."
+
+msgid "Gerar uma chave:"
+msgstr "Generar una clave:"
+
+msgid "Só confere se tudo abre com a chave atual (ou com a nova, se informada), sem mudar nada."
+msgstr "Solo verifica que todo se abra con la clave actual (o con la nueva, si se indica), sin cambiar nada."
+
+msgid "Abrem com a chave atual: {0}. Com a nova: {1}."
+msgstr "Se abren con la clave actual: {0}. Con la nueva: {1}."
+
+msgid "Trocados: {0}. Já estavam com a chave nova: {1}."
+msgstr "Cambiados: {0}. Ya estaban con la clave nueva: {1}."
+
+msgid "A chave atual está ausente ou é inválida."
+msgstr "La clave actual está ausente o es inválida."
+
+msgid "A chave nova é inválida."
+msgstr "La clave nueva es inválida."
+
+msgid "A chave nova é igual à atual."
+msgstr "La clave nueva es igual a la actual."
+
+msgid "{0} valor(es) não abrem com a chave informada: {1}{2}"
+msgstr "{0} valor(es) no se abren con la clave indicada: {1}{2}"
+
+msgid "Informe a chave nova."
+msgstr "Indique la clave nueva."
+
+msgid "O valor gravado não confere: {0} #{1} ({2})."
+msgstr "El valor guardado no coincide: {0} #{1} ({2})."

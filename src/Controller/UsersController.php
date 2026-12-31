@@ -375,7 +375,7 @@ class UsersController extends AppController
         if ($erros) {
             return $this->response
                 ->withType('application/json; charset=UTF-8')
-                ->withStatus(400, 'Dados invalidos enviados ao servidor')
+                ->withStatus(400, __('Dados invalidos enviados ao servidor'))
                 ->withStringBody(json_encode($erros));
         }
 
@@ -395,7 +395,7 @@ class UsersController extends AppController
 
                 return $this->response
                     ->withType('application/json; charset=UTF-8')
-                    ->withStatus(401, 'Você não tem permissão');
+                    ->withStatus(401, __('Você não tem permissão'));
             }
         }
 

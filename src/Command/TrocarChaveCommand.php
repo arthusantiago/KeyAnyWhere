@@ -15,6 +15,7 @@ use Cake\Database\Connection;
 use Cake\Datasource\ConnectionManager;
 use RuntimeException;
 use function Cake\Core\env;
+use function Cake\I18n\__;
 
 /**
  * `bin/cake trocar_chave`: cifra o cofre de novo com outra KEY_CRIPTOGRAFIC.
@@ -51,7 +52,7 @@ class TrocarChaveCommand extends Command
      */
     public static function getDescription(): string
     {
-        return 'Cifra o cofre de novo com outra KEY_CRIPTOGRAFIC.';
+        return __('Cifra o cofre de novo com outra KEY_CRIPTOGRAFIC.');
     }
 
     /**
@@ -64,14 +65,16 @@ class TrocarChaveCommand extends Command
             ->setDescription([
                 static::getDescription(),
                 '',
-                'Lê a chave atual de KEY_CRIPTOGRAFIC e a nova de KEY_CRIPTOGRAFIC_NOVA. Faça um backup do banco '
+                __('Lê a chave atual de KEY_CRIPTOGRAFIC e a nova de KEY_CRIPTOGRAFIC_NOVA. Faça um backup do banco '
                 . 'e tire a aplicação do ar antes. Depois, ponha a chave nova em KEY_CRIPTOGRAFIC e guarde a '
-                . 'antiga enquanto existir um backup feito com ela.',
+                . 'antiga enquanto existir um backup feito com ela.'),
                 '',
-                "Gerar uma chave: php -r 'echo sodium_bin2hex(sodium_crypto_secretbox_keygen());'",
+                __('Gerar uma chave:') . " php -r 'echo sodium_bin2hex(sodium_crypto_secretbox_keygen());'",
             ])
             ->addOption('conferir', [
-                'help' => 'Só confere se tudo abre com a chave atual (ou com a nova, se informada), sem mudar nada.',
+                'help' => __(
+                    'Só confere se tudo abre com a chave atual (ou com a nova, se informada), sem mudar nada.',
+                ),
                 'boolean' => true,
             ]);
     }
@@ -98,14 +101,16 @@ class TrocarChaveCommand extends Command
             $total = $conferir ? $troca->conferir() : $troca->trocar();
         } catch (RuntimeException $ex) {
             $io->err($ex->getMessage());
-            $io->err('Nada foi alterado.');
+            $io->err(__('Nada foi alterado.'));
 
             return static::CODE_ERROR;
         }
 
+        // Como texto: um inteiro sairia com separador de milhar.
+        $quantidades = [(string)$total['atual'], (string)$total['nova']];
         $io->out($conferir
-            ? sprintf('Abrem com a chave atual: %d. Com a nova: %d.', $total['atual'], $total['nova'])
-            : sprintf('Trocados: %d. Já estavam com a chave nova: %d.', $total['atual'], $total['nova']));
+            ? __('Abrem com a chave atual: {0}. Com a nova: {1}.', $quantidades)
+            : __('Trocados: {0}. Já estavam com a chave nova: {1}.', $quantidades));
 
         return static::CODE_SUCCESS;
     }

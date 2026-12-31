@@ -13,6 +13,7 @@ use Cake\Console\TestSuite\ConsoleIntegrationTestTrait;
 use Cake\Core\BasePlugin;
 use Cake\Core\Configure;
 use Cake\I18n\DateTime;
+use Cake\I18n\I18n;
 use Cake\TestSuite\TestCase;
 use PHPUnit\Framework\Attributes\DataProvider;
 
@@ -247,5 +248,36 @@ class RecuperarAdministradorCommandTest extends TestCase
         }
 
         return $nomes;
+    }
+
+    /**
+     * A ajuda, o resultado e a recusa saem no idioma da instalação.
+     *
+     * @return void
+     */
+    public function testEmEspanhol(): void
+    {
+        $idioma = I18n::getLocale();
+        I18n::setLocale('es');
+        try {
+            $this->exec('recuperar_administrador --help');
+            $this->assertOutputContains('Genera un enlace');
+
+            $this->exec('recuperar_administrador --cancelar');
+            $this->assertExitSuccess();
+            $this->assertOutputContains('No había un enlace vigente.');
+
+            $this->exec('recuperar_administrador naoexiste@example.com --url ' . self::URL);
+            $this->assertExitError();
+            $this->assertErrorContains('No hay un usuario con ese correo electrónico.');
+            $this->assertErrorContains('No se modificó nada.');
+
+            $this->exec('recuperar_administrador --url ' . self::URL);
+            $this->assertExitSuccess();
+            $this->assertOutputContains('Enlace: ' . self::URL . '/users/recuperar-administrador/');
+            $this->assertOutputContains('Vale hasta ');
+        } finally {
+            I18n::setLocale($idioma);
+        }
     }
 }

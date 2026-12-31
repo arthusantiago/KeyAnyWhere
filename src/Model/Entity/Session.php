@@ -4,6 +4,7 @@ declare(strict_types=1);
 namespace App\Model\Entity;
 
 use Cake\ORM\Entity;
+use function Cake\I18n\__;
 
 /**
  * Session Entity
@@ -90,7 +91,7 @@ class Session extends Entity
     {
         $navegadorSessao = $this->buscaNaString($this->navegadores, $this->user_agent);
 
-        return ucfirst($navegadorSessao !== false ? $navegadorSessao : 'Desconhecido');
+        return $navegadorSessao !== false ? ucfirst($navegadorSessao) : __('Desconhecido');
     }
 
     /**
@@ -106,7 +107,7 @@ class Session extends Entity
     {
         $sistOperaSessao = $this->buscaNaString($this->sistemasOperacionais, $this->user_agent);
 
-        return ucfirst($sistOperaSessao !== false ? $sistOperaSessao : 'Desconhecido');
+        return $sistOperaSessao !== false ? ucfirst($sistOperaSessao) : __('Desconhecido');
     }
 
     /**

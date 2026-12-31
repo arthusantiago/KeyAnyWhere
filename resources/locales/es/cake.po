@@ -1,0 +1,388 @@
+# Textos do próprio CakePHP (domínio `cake`) em espanhol (América Latina): páginas de erro, CSRF, validação e datas.
+# O texto original é o inglês do framework; ao atualizar o CakePHP, confira se surgiu algum novo.
+msgid ""
+msgstr ""
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"Language: es\n"
+"Plural-Forms: nplurals=2; plural=(n != 1);\n"
+
+##################### Páginas de erro e exceções HTTP #####################
+msgid "Not Found"
+msgstr "No encontrado"
+
+msgid "An Internal Error Has Occurred."
+msgstr "Ocurrió un error interno."
+
+msgid "Bad Request"
+msgstr "Solicitud inválida"
+
+msgid "Unauthorized"
+msgstr "No autorizado"
+
+msgid "Forbidden"
+msgstr "Acceso denegado"
+
+msgid "Method Not Allowed"
+msgstr "Método no permitido"
+
+msgid "Not Acceptable"
+msgstr "Formato de respuesta no disponible"
+
+msgid "Conflict"
+msgstr "Conflicto"
+
+msgid "Gone"
+msgstr "Este contenido ya no existe"
+
+msgid "Unprocessable Content"
+msgstr "No fue posible procesar los datos enviados"
+
+msgid "Unavailable For Legal Reasons"
+msgstr "No disponible por motivos legales"
+
+msgid "Internal Server Error"
+msgstr "Error interno del servidor"
+
+msgid "Service Unavailable"
+msgstr "Servicio no disponible"
+
+msgid "Invalid CSRF Token"
+msgstr "Token CSRF inválido"
+
+msgid "The requested file contains `..` and will not be read."
+msgstr "El archivo solicitado contiene `..` y no será leído."
+
+msgid "The requested file was not found"
+msgstr "El archivo solicitado no fue encontrado"
+
+##################### CSRF #####################
+msgid "Missing or incorrect CSRF session key"
+msgstr "Clave CSRF de la sesión ausente o incorrecta"
+
+msgid "Missing or incorrect CSRF cookie type."
+msgstr "Tipo de la cookie CSRF ausente o incorrecto."
+
+msgid "Missing or invalid CSRF cookie."
+msgstr "Cookie CSRF ausente o inválida."
+
+msgid "CSRF token from either the request body or request headers did not match or is missing."
+msgstr "El token CSRF enviado en el cuerpo o en los encabezados de la solicitud está ausente o no coincide."
+
+##################### Formulários e textos #####################
+msgid "Edit {0}"
+msgstr "Editar {0}"
+
+msgid "New {0}"
+msgstr "Nuevo {0}"
+
+msgid "Submit"
+msgstr "Enviar"
+
+msgid "and"
+msgstr "y"
+
+##################### Validação #####################
+msgid "This field is required"
+msgstr "Este campo es obligatorio"
+
+msgid "This field cannot be left empty"
+msgstr "Este campo no puede quedar vacío"
+
+msgid "The provided value is invalid"
+msgstr "El valor informado es inválido"
+
+msgid "The provided value must be alphanumeric"
+msgstr "El valor informado debe ser alfanumérico"
+
+msgid "The provided value must not be alphanumeric"
+msgstr "El valor informado no puede ser alfanumérico"
+
+msgid "The provided value must be ASCII-alphanumeric"
+msgstr "El valor informado debe ser alfanumérico ASCII"
+
+msgid "The provided value must not be ASCII-alphanumeric"
+msgstr "El valor informado no puede ser alfanumérico ASCII"
+
+msgid "The length of the provided value must be between `{0}` and `{1}`, inclusively"
+msgstr "La longitud del valor informado debe estar entre `{0}` y `{1}`, inclusive"
+
+msgid "The provided value must be a valid credit card number of any type"
+msgstr "El valor informado debe ser un número válido de tarjeta de crédito"
+
+msgid "The provided value must be a valid credit card number of these types: `{0}`"
+msgstr "El valor informado debe ser un número válido de tarjeta de crédito de estos tipos: `{0}`"
+
+msgid "The provided value must be greater than `{0}`"
+msgstr "El valor informado debe ser mayor que `{0}`"
+
+msgid "The provided value must be greater than or equal to `{0}`"
+msgstr "El valor informado debe ser mayor o igual a `{0}`"
+
+msgid "The provided value must be less than `{0}`"
+msgstr "El valor informado debe ser menor que `{0}`"
+
+msgid "The provided value must be less than or equal to `{0}`"
+msgstr "El valor informado debe ser menor o igual a `{0}`"
+
+msgid "The provided value must be equal to `{0}`"
+msgstr "El valor informado debe ser igual a `{0}`"
+
+msgid "The provided value must not be equal to `{0}`"
+msgstr "El valor informado no puede ser igual a `{0}`"
+
+msgid "The provided value must be same as `{0}`"
+msgstr "El valor informado debe ser el mismo que `{0}`"
+
+msgid "The provided value must not be same as `{0}`"
+msgstr "El valor informado no puede ser el mismo que `{0}`"
+
+msgid "The provided value must be equal to the one of field `{0}`"
+msgstr "El valor informado debe ser igual al del campo `{0}`"
+
+msgid "The provided value must not be equal to the one of field `{0}`"
+msgstr "El valor informado no puede ser igual al del campo `{0}`"
+
+msgid "The provided value must be greater than the one of field `{0}`"
+msgstr "El valor informado debe ser mayor que el del campo `{0}`"
+
+msgid "The provided value must be greater than or equal to the one of field `{0}`"
+msgstr "El valor informado debe ser mayor o igual al del campo `{0}`"
+
+msgid "The provided value must be less than the one of field `{0}`"
+msgstr "El valor informado debe ser menor que el del campo `{0}`"
+
+msgid "The provided value must be less than or equal to the one of field `{0}`"
+msgstr "El valor informado debe ser menor o igual al del campo `{0}`"
+
+msgid "The provided value must be a date of one of these formats: `{0}`"
+msgstr "El valor informado debe ser una fecha en uno de estos formatos: `{0}`"
+
+msgid "The provided value must be a date and time of one of these formats: `{0}`"
+msgstr "El valor informado debe ser una fecha y hora en uno de estos formatos: `{0}`"
+
+msgid "The provided value must be a time"
+msgstr "El valor informado debe ser una hora"
+
+msgid "The provided value must be a localized time, date or date and time"
+msgstr "El valor informado debe ser una hora, una fecha o una fecha y hora en el formato del idioma"
+
+msgid "The provided value must be a boolean"
+msgstr "El valor informado debe ser un booleano"
+
+msgid "The provided value must be decimal with any number of decimal places, including none"
+msgstr "El valor informado debe ser un número decimal, con o sin decimales"
+
+msgid "The provided value must be decimal with `{0}` decimal places"
+msgstr "El valor informado debe ser un número con `{0}` decimales"
+
+msgid "The provided value must be an e-mail address"
+msgstr "El valor informado debe ser un correo electrónico"
+
+msgid "The provided value must be one of `{0}`"
+msgstr "El valor informado debe ser uno de estos: `{0}`"
+
+msgid "The provided value must be one of: `{0}`"
+msgstr "El valor informado debe ser uno de estos: `{0}`"
+
+msgid "The provided value must be an IP address"
+msgstr "El valor informado debe ser una dirección IP"
+
+msgid "The provided value must be an IPv4 address"
+msgstr "El valor informado debe ser una dirección IPv4"
+
+msgid "The provided value must be an IPv6 address"
+msgstr "El valor informado debe ser una dirección IPv6"
+
+msgid "The provided value must be at least `{0}` characters long"
+msgstr "El valor informado debe tener como mínimo `{0}` caracteres"
+
+msgid "The provided value must be at least `{0}` bytes long"
+msgstr "El valor informado debe tener como mínimo `{0}` bytes"
+
+msgid "The provided value must be at most `{0}` characters long"
+msgstr "El valor informado puede tener como máximo `{0}` caracteres"
+
+msgid "The provided value must be at most `{0}` bytes long"
+msgstr "El valor informado puede tener como máximo `{0}` bytes"
+
+msgid "The provided value must be numeric"
+msgstr "El valor informado debe ser numérico"
+
+msgid "The provided value must be a natural number"
+msgstr "El valor informado debe ser un número natural"
+
+msgid "The provided value must be a non-negative integer"
+msgstr "El valor informado debe ser un número entero no negativo"
+
+msgid "The provided value must be between `{0}` and `{1}`, inclusively"
+msgstr "El valor informado debe estar entre `{0}` y `{1}`, inclusive"
+
+msgid "The provided value must be a URL"
+msgstr "El valor informado debe ser una URL"
+
+msgid "The provided value must be a URL with protocol"
+msgstr "El valor informado debe ser una URL con el protocolo"
+
+msgid "The provided value must be a UUID"
+msgstr "El valor informado debe ser un UUID"
+
+msgid "The provided value must be an uploaded file"
+msgstr "El valor informado debe ser un archivo enviado"
+
+msgid "The provided value must be a latitude/longitude coordinate"
+msgstr "El valor informado debe ser una coordenada de latitud/longitud"
+
+msgid "The provided value must be a latitude"
+msgstr "El valor informado debe ser una latitud"
+
+msgid "The provided value must be a longitude"
+msgstr "El valor informado debe ser una longitud"
+
+msgid "The provided value must be ASCII bytes only"
+msgstr "El valor informado solo puede tener bytes ASCII"
+
+msgid "The provided value must be UTF-8 bytes only"
+msgstr "El valor informado solo puede tener bytes UTF-8"
+
+msgid "The provided value must be 3 and 4 byte UTF-8 sequences only"
+msgstr "El valor informado solo puede tener secuencias UTF-8 de 3 y 4 bytes"
+
+msgid "The provided value must be an integer"
+msgstr "El valor informado debe ser un número entero"
+
+msgid "The provided value must be an array"
+msgstr "El valor informado debe ser una lista"
+
+msgid "The provided value must be scalar"
+msgstr "El valor informado debe ser un valor simple"
+
+msgid "The provided value must be a hex color"
+msgstr "El valor informado debe ser un color en hexadecimal"
+
+msgid "The provided value must be a set of multiple options"
+msgstr "El valor informado debe ser un conjunto de opciones"
+
+msgid "The provided value must have at least `{0}` elements"
+msgstr "El valor informado debe tener como mínimo `{0}` elementos"
+
+msgid "The provided value must have at most `{0}` elements"
+msgstr "El valor informado puede tener como máximo `{0}` elementos"
+
+msgid "The provided value must match against the pattern `{0}`"
+msgstr "El valor informado debe seguir el patrón `{0}`"
+
+##################### Regras de integridade #####################
+msgid "This value is already in use"
+msgstr "Este valor ya está en uso"
+
+msgid "This value does not exist"
+msgstr "Este valor no existe"
+
+msgid "Cannot modify row: a constraint for the `{0}` association fails."
+msgstr "El registro no se puede modificar: hay una restricción de la asociación `{0}`."
+
+msgid "The count does not match {0}{1}"
+msgstr "La cantidad no cumple con {0}{1}"
+
+##################### Datas relativas #####################
+msgid "{0} year"
+msgid_plural "{0} years"
+msgstr[0] "{0} año"
+msgstr[1] "{0} años"
+
+msgid "{0} month"
+msgid_plural "{0} months"
+msgstr[0] "{0} mes"
+msgstr[1] "{0} meses"
+
+msgid "{0} week"
+msgid_plural "{0} weeks"
+msgstr[0] "{0} semana"
+msgstr[1] "{0} semanas"
+
+msgid "{0} day"
+msgid_plural "{0} days"
+msgstr[0] "{0} día"
+msgstr[1] "{0} días"
+
+msgid "{0} hour"
+msgid_plural "{0} hours"
+msgstr[0] "{0} hora"
+msgstr[1] "{0} horas"
+
+msgid "{0} minute"
+msgid_plural "{0} minutes"
+msgstr[0] "{0} minuto"
+msgstr[1] "{0} minutos"
+
+msgid "{0} second"
+msgid_plural "{0} seconds"
+msgstr[0] "{0} segundo"
+msgstr[1] "{0} segundos"
+
+msgid "{0} from now"
+msgstr "dentro de {0}"
+
+msgid "{0} ago"
+msgstr "hace {0}"
+
+msgid "{0} after"
+msgstr "{0} después"
+
+msgid "{0} before"
+msgstr "{0} antes"
+
+msgid "just now"
+msgstr "ahora mismo"
+
+msgid "about a second ago"
+msgstr "hace cerca de un segundo"
+
+msgid "about a minute ago"
+msgstr "hace cerca de un minuto"
+
+msgid "about an hour ago"
+msgstr "hace cerca de una hora"
+
+msgid "about a day ago"
+msgstr "hace cerca de un día"
+
+msgid "about a week ago"
+msgstr "hace cerca de una semana"
+
+msgid "about a month ago"
+msgstr "hace cerca de un mes"
+
+msgid "about a year ago"
+msgstr "hace cerca de un año"
+
+msgid "in about a second"
+msgstr "en cerca de un segundo"
+
+msgid "in about a minute"
+msgstr "en cerca de un minuto"
+
+msgid "in about an hour"
+msgstr "en cerca de una hora"
+
+msgid "in about a day"
+msgstr "en cerca de un día"
+
+msgid "in about a week"
+msgstr "en cerca de una semana"
+
+msgid "in about a month"
+msgstr "en cerca de un mes"
+
+msgid "in about a year"
+msgstr "en cerca de un año"
+
+msgid "today"
+msgstr "hoy"
+
+msgid "%s ago"
+msgstr "hace %s"
+
+msgid "on %s"
+msgstr "el %s"

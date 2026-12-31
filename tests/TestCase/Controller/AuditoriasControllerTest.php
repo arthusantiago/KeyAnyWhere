@@ -87,7 +87,7 @@ class AuditoriasControllerTest extends TestCase
 
         $this->assertResponseOk();
         $this->assertResponseContains('Entrada');
-        $this->assertResponseContains('Criacao');
+        $this->assertResponseContains('Criação');
         $this->assertResponseContains('usuario.fixture');
     }
 
@@ -121,7 +121,7 @@ class AuditoriasControllerTest extends TestCase
 
         $this->assertResponseOk();
         $this->assertResponseContains('usuario.fixture');
-        $this->assertResponseContains('Titulo, Password');
+        $this->assertResponseContains('Título, Senha');
     }
 
     /**
@@ -180,7 +180,7 @@ class AuditoriasControllerTest extends TestCase
         $this->get('/auditorias/view/' . $id);
 
         $this->assertResponseOk();
-        $this->assertResponseContains('Titulo, Password');
+        $this->assertResponseContains('Título, Senha');
         $this->assertResponseNotContains('IP de origem');
     }
 

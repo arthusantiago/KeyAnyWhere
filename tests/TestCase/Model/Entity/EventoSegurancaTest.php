@@ -7,6 +7,7 @@ use App\Log\Seguranca;
 use App\Model\Entity\EventoSeguranca;
 use App\Model\Entity\User;
 use Cake\TestSuite\TestCase;
+use ReflectionClass;
 
 /**
  * @uses \App\Model\Entity\EventoSeguranca
@@ -63,6 +64,22 @@ class EventoSegurancaTest extends TestCase
         ];
         foreach ($titulos as $evento => $titulo) {
             $this->assertSame($titulo, (new EventoSeguranca(['evento' => $evento]))->titulo());
+        }
+    }
+
+    /**
+     * Todo evento de App\Log\Seguranca tem um rótulo.
+     *
+     * @return void
+     */
+    public function testTodoEventoTemTitulo(): void
+    {
+        $eventos = (new ReflectionClass(Seguranca::class))->getConstants();
+        unset($eventos['ESCOPO']);
+
+        $this->assertNotEmpty($eventos);
+        foreach ($eventos as $evento) {
+            $this->assertNotSame($evento, (new EventoSeguranca(['evento' => $evento]))->titulo());
         }
     }
 }

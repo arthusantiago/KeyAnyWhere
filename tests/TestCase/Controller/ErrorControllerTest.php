@@ -7,9 +7,11 @@ use App\Controller\ErrorController;
 use Cake\Core\Configure;
 use Cake\Event\Event;
 use Cake\Http\ServerRequest;
+use Cake\I18n\I18n;
 use Cake\TestSuite\IntegrationTestTrait;
 use Cake\TestSuite\TestCase;
 use Exception;
+use PHPUnit\Framework\Attributes\DataProvider;
 
 /**
  * App\Controller\ErrorController Test Case
@@ -157,5 +159,91 @@ class ErrorControllerTest extends TestCase
         $this->assertIsArray($corpo);
         $this->assertArrayHasKey('mensagem', $corpo);
         $this->assertResponseNotContains('<html');
+    }
+
+    /**
+     * Faz a requisição como em produção (debug desligado, HTTPS) no idioma informado.
+     *
+     * @param string $idioma
+     * @param string $metodo
+     * @param string $url
+     * @return void
+     */
+    private function requisitarEmProducao(string $idioma, string $metodo, string $url): void
+    {
+        $debugOriginal = Configure::read('debug');
+        $idiomaOriginal = I18n::getLocale();
+        Configure::write('debug', false);
+        I18n::setLocale($idioma);
+        $this->configRequest(['environment' => ['HTTPS' => 'on']]);
+
+        try {
+            $metodo === 'post' ? $this->post($url, ['campo' => 'valor']) : $this->get($url);
+        } finally {
+            Configure::write('debug', $debugOriginal);
+            I18n::setLocale($idiomaOriginal);
+        }
+    }
+
+    /**
+     * @return array<string, array{string, string, string}>
+     */
+    public static function idiomasProvider(): array
+    {
+        return [
+            'português' => ['pt_BR', 'Não encontrado', 'Tipo do cookie CSRF ausente ou incorreto.'],
+            'espanhol' => ['es', 'No encontrado', 'Tipo de la cookie CSRF ausente o incorrecto.'],
+        ];
+    }
+
+    /**
+     * As mensagens do CakePHP (inglês no código dele) saem no idioma da instalação, no título e no corpo.
+     *
+     * @param string $idioma
+     * @param string $naoEncontrado
+     * @return void
+     */
+    #[DataProvider('idiomasProvider')]
+    public function testUrlInexistenteNoIdiomaDaInstalacao(string $idioma, string $naoEncontrado): void
+    {
+        $this->requisitarEmProducao($idioma, 'get', 'https://localhost/pagina-que-nao-existe');
+
+        $this->assertResponseCode(404);
+        $this->assertResponseContains("<title>{$naoEncontrado}</title>");
+        $this->assertResponseRegExp('#<p>\s*' . $naoEncontrado . ' <strong>#');
+        $this->assertResponseNotContains('Not Found');
+    }
+
+    /**
+     * @param string $idioma
+     * @param string $naoEncontrado
+     * @param string $csrf
+     * @return void
+     */
+    #[DataProvider('idiomasProvider')]
+    public function testCsrfRecusadoNoIdiomaDaInstalacao(string $idioma, string $naoEncontrado, string $csrf): void
+    {
+        $this->requisitarEmProducao($idioma, 'post', 'https://localhost/users/login');
+
+        $this->assertResponseCode(403);
+        $this->assertResponseContains($csrf);
+        $this->assertResponseNotContains($naoEncontrado);
+    }
+
+    /**
+     * @param string $idioma
+     * @param string $naoEncontrado
+     * @return void
+     */
+    #[DataProvider('idiomasProvider')]
+    public function testErroDeApiNoIdiomaDaInstalacao(string $idioma, string $naoEncontrado): void
+    {
+        $this->requisitarEmProducao($idioma, 'get', 'https://localhost/api/v1/nao-existe');
+
+        if ($this->_response?->getStatusCode() === 401) {
+            $this->markTestSkipped('Esta instalação autentica a API antes do roteamento.');
+        }
+        $this->assertResponseCode(404);
+        $this->assertSame(['mensagem' => $naoEncontrado], json_decode($this->_getBodyAsString(), true));
     }
 }

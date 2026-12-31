@@ -10,7 +10,7 @@
 
 <div class="row">
     <div class="col-sm mb-3">
-        <h2 class="text-center titulo">(2 de 2) <?=__('Segundo fator de autenticação')?> (2FA)</h2>
+        <h2 class="text-center titulo">(<?= __('{0} de {1}', 2, 2) ?>) <?=__('Segundo fator de autenticação')?> (2FA)</h2>
     </div>
 </div>
 <div class="row">

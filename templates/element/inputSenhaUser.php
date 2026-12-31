@@ -3,7 +3,7 @@
     <input type="password" id="password" name="password" class="form-control inputs pwd" autocomplete="new-password" minlength="12" placeholder="************">
     <div class="btn-group">
         <button type="button" class="btn btn-secondary btn-revelar" data-revelar="password">
-            <i class="bi bi-eye" aria-hidden="true" title="Revelar" data-revelar="password"></i>
+            <i class="bi bi-eye" aria-hidden="true" title="<?= h(__('Revelar')) ?>" data-revelar="password"></i>
         </button>
     </div>
     <?= $this->element('Diversos/feedbackPasswordInsecure') ?>
