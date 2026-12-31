@@ -85,7 +85,7 @@ class PagesHomeTest extends TestCase
 
         $this->assertResponseOk();
         $this->assertResponseContains('Últimas alterações');
-        $this->assertResponseContains('Entrada (criacao) por usuario.fixture');
+        $this->assertResponseContains('Entrada (criação) por usuario.fixture');
         $this->assertResponseContains('/auditorias/view/');
         $this->assertResponseContains('Lista completa');
     }
@@ -165,6 +165,7 @@ class PagesHomeTest extends TestCase
         $this->assertResponseOk();
         $body = $this->_getBodyAsString();
         $this->assertSame(PagesController::HOME_QUANTIDADE, substr_count($body, 'Login com senha incorreta'));
+        $this->assertSame(PagesController::HOME_QUANTIDADE, substr_count($body, '>notice</span>'));
         $this->assertStringNotContainsString('Conteúdo malicioso bloqueado', $body);
     }
 }

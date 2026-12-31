@@ -23,7 +23,7 @@
             <?php endforeach;?>
         </ul>
     <?php endif;?>
-    <button type="button" class="btn" data-bs-dismiss="alert" aria-label="Close">
+    <button type="button" class="btn" data-bs-dismiss="alert" aria-label="<?= h(__('Fechar')) ?>">
         <i class="bi bi-x-lg"></i>
     </button>
 </div>

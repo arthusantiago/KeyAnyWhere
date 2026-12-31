@@ -36,8 +36,8 @@
         <tbody>
             <?php foreach ($auditorias as $auditoria): ?>
                 <tr class="text-center">
-                    <td><?= h(ucfirst($auditoria->contexto)) ?></td>
-                    <td><?= h(ucfirst($auditoria->acao)) ?></td>
+                    <td><?= h($auditoria->descricaoContexto()) ?></td>
+                    <td><?= h($auditoria->descricaoAcao()) ?></td>
                     <td><?= h($auditoria->descricaoUsuario()) ?></td>
                     <td><?= h($auditoria->created) ?></td>
                     <td>

@@ -62,7 +62,7 @@ $digitado = function (string $campo): string {
       <input type="password" class="form-control inputs pwd" name="password" id="password" maxlength="472" autocomplete="new-password">
       <div class="btn-group">
         <button type="button" class="btn btn-secondary btn-revelar" data-revelar="password">
-          <i class="bi bi-eye" aria-hidden="true" title="Revelar" data-revelar="password"></i>
+          <i class="bi bi-eye" aria-hidden="true" title="<?= h(__('Revelar')) ?>" data-revelar="password"></i>
         </button>
         <button type="button" class="btn btn-secondary dropdown-toggle dropdown-toggle-split" data-bs-toggle="dropdown" aria-expanded="false"></button>
         <ul class="dropdown-menu">

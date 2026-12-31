@@ -40,10 +40,10 @@
                     <?php endif; ?>
                     <td>
                         <div class="btn-group btn-group-sm botoes" role="group">
-                            <button type="button" class="btn btn-outline-secondary btn-clipboard" data-clipboard-entrada-id="<?=$entrada->id?>" data-clipboard-tipo="user" title="Copiar usuário">
+                            <button type="button" class="btn btn-outline-secondary btn-clipboard" data-clipboard-entrada-id="<?=$entrada->id?>" data-clipboard-tipo="user" title="<?=h(__('Copiar usuário'))?>">
                                 <i class="bi bi-person-fill"></i><?=__('Usuário')?>
                             </button>
-                            <button type="button" class="btn btn-outline-secondary  btn-clipboard" data-clipboard-entrada-id="<?=$entrada->id?>" data-clipboard-tipo="password" title="Copiar senha">
+                            <button type="button" class="btn btn-outline-secondary  btn-clipboard" data-clipboard-entrada-id="<?=$entrada->id?>" data-clipboard-tipo="password" title="<?=h(__('Copiar senha'))?>">
                                 <i class="bi bi-key-fill"></i><?=__('Senha')?>
                             </button>
                             <div class="btn-group" role="group">

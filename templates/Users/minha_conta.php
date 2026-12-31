@@ -22,7 +22,7 @@
 <div class="row">
   <div class="col-sm-auto mb-3">
     <span class="titulo"><?=__('Minha conta')?></span>
-    <?=$user->root?'<span class="badge bg-secondary">Administrador</span>': '' ;?>
+    <?=$user->root?'<span class="badge bg-secondary">' . __('Administrador') . '</span>': '' ;?>
   </div>
 </div>
 

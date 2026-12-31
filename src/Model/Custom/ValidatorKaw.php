@@ -66,15 +66,16 @@ class ValidatorKaw extends Validator
      *
      * @access public
      * @param string  $field Campo que será analisado
-     * @param string  $message Mensagem que será exibida caso a regra seja quebrada
+     * @param string|null $message Mensagem que será exibida caso a regra seja quebrada. Nulo: a padrão
      * @param bool $when Em que momento a regra será aplicada. Default: false (create && update)
      * @return mixed
      */
     public function checkXSS(
         string $field,
-        string $message = 'Uma string maliciosa do tipo XSS foi detectada',
+        ?string $message = null,
         bool $when = false,
     ): mixed {
+        $message ??= __('Uma string maliciosa do tipo XSS foi detectada');
         $antiXss = new AntiXSS();
         $callback = function ($dado, $context) use ($antiXss) {
             $antiXss->xss_clean($dado);

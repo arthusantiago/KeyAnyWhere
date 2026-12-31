@@ -9,6 +9,7 @@ use App\Model\Table\LinksRecuperacaoAdministradorTable;
 use App\Model\Table\UsersTable;
 use Cake\I18n\DateTime;
 use Cake\ORM\Locator\LocatorAwareTrait;
+use function Cake\I18n\__;
 
 /**
  * Devolve o acesso a um administrador que perdeu o segundo fator: gera e cancela o link que ele abre
@@ -35,7 +36,7 @@ class RecuperacaoAdministrador
     {
         if ($this->users()->configInicialSistema()) {
             throw new RecuperacaoAdministradorException(
-                'A configuração inicial ainda não terminou. Termine-a pela tela, com o token da instalação.',
+                __('A configuração inicial ainda não terminou. Termine-a pela tela, com o token da instalação.'),
             );
         }
 
@@ -124,16 +125,16 @@ class RecuperacaoAdministrador
     {
         $email = $this->normalizar($email);
         if ($email === $administrador->email) {
-            throw new RecuperacaoAdministradorException('O e-mail novo é igual ao atual do administrador.');
+            throw new RecuperacaoAdministradorException(__('O e-mail novo é igual ao atual do administrador.'));
         }
 
         // As regras do cadastro do usuário (formato, tamanho, conteúdo malicioso).
         $validado = $this->users()->newEntity(['email' => $email], ['fields' => ['email']]);
         if ($validado->getError('email') !== []) {
-            throw new RecuperacaoAdministradorException('O e-mail novo não é válido.');
+            throw new RecuperacaoAdministradorException(__('O e-mail novo não é válido.'));
         }
         if ($this->users()->exists(['email' => $email])) {
-            throw new RecuperacaoAdministradorException('O e-mail novo já é de outro usuário.');
+            throw new RecuperacaoAdministradorException(__('O e-mail novo já é de outro usuário.'));
         }
     }
 
@@ -144,14 +145,14 @@ class RecuperacaoAdministrador
     {
         $administradores = $this->users()->find()->where(['root' => true])->limit(2)->all()->toList();
         if (count($administradores) > 1) {
-            throw new RecuperacaoAdministradorException('Há mais de um administrador. Informe o e-mail dele.');
+            throw new RecuperacaoAdministradorException(__('Há mais de um administrador. Informe o e-mail dele.'));
         }
 
         $administrador = $administradores[0] ?? null;
 
         return $administrador instanceof User
             ? $administrador
-            : throw new RecuperacaoAdministradorException('Não há um administrador.');
+            : throw new RecuperacaoAdministradorException(__('Não há um administrador.'));
     }
 
     /**
@@ -162,12 +163,12 @@ class RecuperacaoAdministrador
     {
         $user = $this->users()->find()->where(['email' => $this->normalizar($email)])->first();
         if (!$user instanceof User) {
-            throw new RecuperacaoAdministradorException('Não há um usuário com esse e-mail.');
+            throw new RecuperacaoAdministradorException(__('Não há um usuário com esse e-mail.'));
         }
         if (!$user->root) {
             throw new RecuperacaoAdministradorException(
-                'Esse usuário não é administrador. Quem cadastra o segundo fator dele de novo é um '
-                . 'administrador, na tela Usuários.',
+                __('Esse usuário não é administrador. Quem cadastra o segundo fator dele de novo é um '
+                . 'administrador, na tela Usuários.'),
             );
         }
 
@@ -190,7 +191,7 @@ class RecuperacaoAdministrador
 
         return $travado instanceof User
             ? $travado
-            : throw new RecuperacaoAdministradorException('Esse usuário não é mais um administrador.');
+            : throw new RecuperacaoAdministradorException(__('Esse usuário não é mais um administrador.'));
     }
 
     /**
@@ -204,7 +205,7 @@ class RecuperacaoAdministrador
         $administrador->email = $this->normalizar($email);
         $gravado = $this->users()->save($administrador, ['atomic' => false, 'auditoria_acao' => self::AUDITORIA]);
         if ($gravado === false) {
-            throw new RecuperacaoAdministradorException('O e-mail do administrador não pôde ser trocado.');
+            throw new RecuperacaoAdministradorException(__('O e-mail do administrador não pôde ser trocado.'));
         }
     }
 

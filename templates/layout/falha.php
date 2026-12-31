@@ -9,7 +9,7 @@
  */
 ?>
 <!doctype html>
-<html lang="pt-br">
+<html lang="<?= h(\App\I18n\Regional::atributoLang()) ?>">
   <head>
     <title><?=$this->fetch('title', 'Ooops');?></title>
 	  <?= $this->Html->charset() ?>

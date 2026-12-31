@@ -112,4 +112,16 @@ class RegionalTest extends TestCase
         $this->assertContains('UTC', $fusos);
         $this->assertNotContains('Marte/Olympus_Mons', $fusos);
     }
+
+    /**
+     * @return void
+     */
+    public function testAtributoLangSegueOIdiomaAtivo(): void
+    {
+        I18n::setLocale('pt_BR');
+        $this->assertSame('pt-BR', Regional::atributoLang());
+
+        I18n::setLocale('es');
+        $this->assertSame('es', Regional::atributoLang());
+    }
 }

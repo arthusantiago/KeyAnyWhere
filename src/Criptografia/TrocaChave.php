@@ -6,6 +6,7 @@ namespace App\Criptografia;
 use Cake\Database\Connection;
 use RuntimeException;
 use SensitiveParameter;
+use function Cake\I18n\__;
 
 /**
  * Cifra de novo, com outra chave, tudo o que o banco guarda criptografado.
@@ -36,16 +37,16 @@ class TrocaChave
         #[SensitiveParameter] private readonly ?string $chaveNova = null,
     ) {
         if (!Criptografia::chaveValida($chaveAtual)) {
-            throw new RuntimeException('A chave atual está ausente ou é inválida.');
+            throw new RuntimeException(__('A chave atual está ausente ou é inválida.'));
         }
         if ($chaveNova === null) {
             return;
         }
         if (!Criptografia::chaveValida($chaveNova)) {
-            throw new RuntimeException('A chave nova é inválida.');
+            throw new RuntimeException(__('A chave nova é inválida.'));
         }
         if (strtolower($chaveNova) === strtolower($chaveAtual)) {
-            throw new RuntimeException('A chave nova é igual à atual.');
+            throw new RuntimeException(__('A chave nova é igual à atual.'));
         }
     }
 
@@ -74,9 +75,9 @@ class TrocaChave
         }
 
         if ($ilegiveis !== []) {
-            throw new DescriptografiaException(sprintf(
-                '%d valor(es) não abrem com a chave informada: %s%s',
-                count($ilegiveis),
+            throw new DescriptografiaException(__(
+                '{0} valor(es) não abrem com a chave informada: {1}{2}',
+                (string)count($ilegiveis),
                 implode(', ', array_slice($ilegiveis, 0, self::MAXIMO_LISTADO)),
                 count($ilegiveis) > self::MAXIMO_LISTADO ? '...' : '.',
             ));
@@ -98,7 +99,7 @@ class TrocaChave
     {
         $chaveNova = $this->chaveNova;
         if ($chaveNova === null) {
-            throw new RuntimeException('Informe a chave nova.');
+            throw new RuntimeException(__('Informe a chave nova.'));
         }
 
         return $this->conexao->transactional(function () use ($chaveNova): array {
@@ -161,7 +162,12 @@ class TrocaChave
         $gravada = $this->linhas($tabela, array_keys($textos), (int)$linha['id'])[0] ?? [];
         foreach ($textos as $campo => $texto) {
             if (Criptografia::descriptografar((string)($gravada[$campo] ?? ''), $chaveNova) !== $texto) {
-                throw new RuntimeException("O valor gravado não confere: {$tabela} #{$linha['id']} ({$campo}).");
+                throw new RuntimeException(__(
+                    'O valor gravado não confere: {0} #{1} ({2}).',
+                    $tabela,
+                    (string)$linha['id'],
+                    $campo,
+                ));
             }
         }
     }

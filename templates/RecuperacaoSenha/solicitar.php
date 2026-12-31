@@ -17,7 +17,7 @@
     </div>
     <div class="mb-3 elementoInterno">
       <label for="email" class="form-label text-light"><?= __('E-mail') ?></label>
-      <input type="email" class="form-control" id="email" name="email" autocomplete="email" placeholder="seu@email.com" maxlength="100" required autofocus>
+      <input type="email" class="form-control" id="email" name="email" autocomplete="email" placeholder="<?= h(__('seu@email.com')) ?>" maxlength="100" required autofocus>
     </div>
     <div class="mb-3 elementoInterno d-flex justify-content-between align-items-center">
       <?= $this->Html->link(

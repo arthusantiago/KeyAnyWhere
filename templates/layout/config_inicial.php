@@ -5,7 +5,7 @@
  */
 ?>
 <!doctype html>
-<html lang="pt-br">
+<html lang="<?= h(\App\I18n\Regional::atributoLang()) ?>">
     <head>
         <title><?=__('Configuração inicial')?></title>
         <?= $this->Html->charset() ?>

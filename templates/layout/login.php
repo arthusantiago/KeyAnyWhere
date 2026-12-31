@@ -4,7 +4,7 @@
  */
 ?>
 <!doctype html>
-<html lang="pt-br">
+<html lang="<?= h(\App\I18n\Regional::atributoLang()) ?>">
   <head>
     <title>KeyAnyWhere</title>
 	  <?= $this->Html->charset() ?>

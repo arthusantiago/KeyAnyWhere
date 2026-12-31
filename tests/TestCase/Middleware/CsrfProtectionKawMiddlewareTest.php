@@ -115,7 +115,7 @@ class CsrfProtectionKawMiddlewareTest extends TestCase
         $cookieAntigo = $this->tokenAssinadoComOutroSalt();
 
         $this->expectException(InvalidCsrfTokenException::class);
-        $this->expectExceptionMessage('Missing or invalid CSRF cookie.');
+        $this->expectExceptionMessage('Cookie CSRF ausente ou inválido.');
 
         (new CsrfProtectionKawMiddleware())->process(
             $this->request('POST', $cookieAntigo, ['_csrfToken' => $cookieAntigo]),

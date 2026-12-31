@@ -12,8 +12,11 @@
       </div>
       <div class="modal-body">
         <p><?=__('Escaneie o QrCode com o aplicativo de 2FA de sua preferência, como')?><br>
-          <a href="https://play.google.com/store/apps/details?id=com.google.android.apps.authenticator2&hl=en" target="_blank" class="text-decoration-none">Google Authenticator</a> e 
-          <a href="https://play.google.com/store/apps/details?id=com.azure.authenticator&hl=en" target="_blank" class="text-decoration-none">Microsoft Authenticator</a>
+          <?= __(
+            '{0} e {1}',
+            '<a href="https://play.google.com/store/apps/details?id=com.google.android.apps.authenticator2&hl=en" target="_blank" class="text-decoration-none">Google Authenticator</a>',
+            '<a href="https://play.google.com/store/apps/details?id=com.azure.authenticator&hl=en" target="_blank" class="text-decoration-none">Microsoft Authenticator</a>',
+          ) ?>
             </p>
         <div class="row">
           <div class="col-sm text-center">

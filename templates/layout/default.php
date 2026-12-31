@@ -6,7 +6,7 @@
  */
 ?>
 <!doctype html>
-<html lang="pt-br">
+<html lang="<?= h(\App\I18n\Regional::atributoLang()) ?>">
 <head>
 	<title>KeyAnyWhere</title>
 	<?= $this->Html->charset() ?>
@@ -75,6 +75,7 @@
 	<?php
 		echo $this->element('buscaModal');
 		echo $this->element('Users/sessaoExpirada');
+		echo $this->element('textosJs');
 		echo $this->Html->script('popper.min');
 		echo $this->Html->script('bootstrap.min');
 		echo $this->Html->script('easytimer.min');
