@@ -15,6 +15,7 @@
       echo $this->Html->css('bootstrap.min');
       echo $this->Html->css('geral.css');
       echo $this->Html->css('responsivo.css');
+      echo $this->fetch('meta');
     ?>
   </head>
   <body>

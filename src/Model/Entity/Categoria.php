@@ -16,6 +16,7 @@ use Cake\ORM\Entity;
  *
  * @property \App\Model\Entity\Entrada[] $entradas
  * @property int|null $posicao
+ * @property int|null $quantidade_entradas Só com o finder `comQuantidadeEntradas`.
  */
 class Categoria extends Entity
 {

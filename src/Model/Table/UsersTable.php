@@ -6,6 +6,10 @@ namespace App\Model\Table;
 use App\Auditoria\AuditavelTrait;
 use App\Model\Custom\ValidatorKaw;
 use App\Model\Entity\User;
+use ArrayObject;
+use Cake\Datasource\EntityInterface;
+use Cake\Event\EventInterface;
+use Cake\ORM\Locator\LocatorAwareTrait;
 use Cake\ORM\RulesChecker;
 use Cake\ORM\Table;
 use Cake\Validation\Validator;
@@ -30,11 +34,13 @@ use function Cake\I18n\__;
  * @method \App\Model\Entity\User[]|\Cake\Datasource\ResultSetInterface<\App\Model\Entity\User> deleteManyOrFail(iterable $entities, array $options = [])
  * @mixin \Cake\ORM\Behavior\TimestampBehavior
  * @property \App\Model\Table\SessionsTable&\Cake\ORM\Association\HasMany $Sessions
+ * @property \Cake\ORM\Association\HasMany<\App\Model\Table\RecuperacoesSenhaTable> $RecuperacoesSenha
  * @extends \Cake\ORM\Table<array{Timestamp: \Cake\ORM\Behavior\TimestampBehavior}>
  */
 class UsersTable extends Table
 {
     use AuditavelTrait;
+    use LocatorAwareTrait;
 
     /**
      * Initialize method
@@ -57,6 +63,9 @@ class UsersTable extends Table
         $this->adicionarAuditoria('user', mascararAlteracoes: true);
 
         $this->hasMany('Sessions', [
+            'foreignKey' => 'user_id',
+        ]);
+        $this->hasMany('RecuperacoesSenha', [
             'foreignKey' => 'user_id',
         ]);
         $this->_validatorClass = ValidatorKaw::class;
@@ -121,6 +130,23 @@ class UsersTable extends Table
     }
 
     /**
+     * Só a senha, com as mesmas regras do cadastro: a recuperação de senha não altera outro campo.
+     *
+     * @param \App\Model\Custom\ValidatorKaw $validator Validator instance.
+     * @return \App\Model\Custom\ValidatorKaw
+     */
+    public function validationNovaSenha(Validator $validator): Validator
+    {
+        $validator = $this->validationDefault($validator);
+        $validator->remove('username')->remove('email');
+        $validator
+            ->requirePresence('password', true, ValidatorKaw::mensagemErroPadrao('requirePresence', ['Senha']))
+            ->notEmptyString('password', ValidatorKaw::mensagemErroPadrao('notEmptyString', ['Senha']));
+
+        return $validator;
+    }
+
+    /**
      * Validation rules for generating a new QR Code for Two Factor Authentication (2FA).
      *
      * @param \App\Model\Custom\ValidatorKaw $validator Validator instance.
@@ -179,6 +205,28 @@ class UsersTable extends Table
         return $rules;
     }
 
+    /**
+     * Trocar a senha ou o e-mail, por qualquer caminho, cancela os links de recuperação de senha em aberto:
+     * eles foram enviados ao e-mail antigo ou pedidos por causa da senha antiga. Roda na transação do save.
+     *
+     * A senha nova também zera a contagem de senhas erradas da conta: quem foi bloqueado por errar a antiga
+     * entra com a nova. O limite do segundo fator continua.
+     *
+     * @param \Cake\Event\EventInterface<\Cake\ORM\Table> $event
+     * @param \Cake\Datasource\EntityInterface $entity
+     * @param \ArrayObject<string, mixed> $options
+     * @return void
+     */
+    public function afterSave(EventInterface $event, EntityInterface $entity, ArrayObject $options): void
+    {
+        if ($entity instanceof User && ($entity->isDirty('password') || $entity->isDirty('email'))) {
+            $this->RecuperacoesSenha->cancelarDoUsuario($entity->id);
+        }
+        if ($entity instanceof User && $entity->isDirty('password')) {
+            $this->fetchTable(LoginTentativasTable::class)->liberarSenha($entity->email);
+        }
+    }
+
     ############################ REGRAS DE NEGOCIO ############################
 
     /**
@@ -219,5 +267,20 @@ class UsersTable extends Table
             'email_hash' => hash('sha256', $email),
             'conta_id' => $conta instanceof User ? $conta->id : null,
         ];
+    }
+
+    /**
+     * Marca o código do 2FA como usado: ele só vale uma vez, mesmo em dois logins ao mesmo tempo.
+     *
+     * @param int $userId
+     * @param int $passo Ver User::passoDoCodigo2fa().
+     * @return bool Falso se outro login já o usou.
+     */
+    public function gastarCodigo2fa(int $userId, int $passo): bool
+    {
+        return $this->updateAll(['tfa_ultimo_passo' => $passo], [
+            'id' => $userId,
+            'OR' => ['tfa_ultimo_passo IS' => null, 'tfa_ultimo_passo <' => $passo],
+        ]) === 1;
     }
 }

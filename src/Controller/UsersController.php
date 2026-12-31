@@ -6,8 +6,10 @@ namespace App\Controller;
 use App\I18n\Regional;
 use App\Log\Seguranca;
 use App\Model\Entity\User;
+use App\Model\Table\LoginTentativasTable;
 use App\Service\AutorizadorConfigInicialInterface;
 use App\Service\DadosCadastro2fa;
+use App\Service\RecuperacaoSenha;
 use Authentication\Authenticator\ResultInterface;
 use Cake\Core\Configure;
 use Cake\Event\EventInterface;
@@ -139,11 +141,12 @@ class UsersController extends AppController
     /**
      * Edit method
      *
+     * @param \App\Service\RecuperacaoSenha $recuperacao Injetado pelo container.
      * @param string|null $id User id.
      * @return \Cake\Http\Response|null|void Redirects on successful edit, renders view otherwise.
      * @throws \Cake\Datasource\Exception\RecordNotFoundException When record not found.
      */
-    public function edit(?string $id = null)
+    public function edit(RecuperacaoSenha $recuperacao, ?string $id = null)
     {
         $user = $this->Users->get($id);
         if ($this->request->is(['patch', 'post', 'put'])) {
@@ -151,6 +154,7 @@ class UsersController extends AppController
             $senhaAlterada = $user->isDirty('password');
             if ($this->Users->save($user)) {
                 if ($senhaAlterada) {
+                    $recuperacao->avisarSenhaAlterada($user);
                     if ($this->finalizarTodasSessoes($user->id)) {
                         $this->Flash->warning('Como a senha foi alterada, todas as suas sessões foram encerradas');
                     }
@@ -196,9 +200,10 @@ class UsersController extends AppController
      * Método que executa o processo de login no sistema.
      *
      * @access public
+     * @param \App\Service\RecuperacaoSenha $recuperacao Injetado pelo container.
      * @return \Cake\Http\Response|null|void Renders view
      */
-    public function login()
+    public function login(RecuperacaoSenha $recuperacao)
     {
         $this->request->allowMethod(['get', 'post']);
         $this->viewBuilder()->setLayout('login');
@@ -208,21 +213,21 @@ class UsersController extends AppController
         }
 
         if ($this->request->is('post')) {
-            // O campo pode faltar ou vir como array num POST forjado — tratamos como código
-            // vazio (inválido), para cair no fluxo normal de falha (C1-2) em vez de um TypeError.
-            $codigoTfa = $this->request->getData('2fa');
-            if (
-                $this->validarUsarioSenha()
-                // DEMONSTRACAO: sem o 2FA, para qualquer visitante entrar com o usuário de demonstração.
-                // && $this->validarTFA(is_string($codigoTfa) ? $codigoTfa : '')
-            ) {
+            $user = $this->validarUsuarioSenha();
+            // DEMONSTRACAO: sem o 2FA, para qualquer visitante entrar com o usuário de demonstração.
+            // if ($user !== null && $this->validarTFA($user, $this->request->getData('2fa'))) {
+            if ($user !== null) {
                 return $this->redirect(['controller' => 'Pages', 'action' => 'home']);
             }
 
-            $this->Flash->error('Credenciais de acesso incorretas');
+            // A mesma mensagem em toda falha, inclusive no bloqueio: ela não diz o que estava errado.
+            $this->Flash->error(
+                'Credenciais de acesso incorretas. Depois de várias tentativas, o login fica bloqueado por 15 minutos.',
+            );
         }
 
         $this->Authentication->logout();
+        $this->set('recuperacaoSenhaDisponivel', $recuperacao->disponivel());
     }
 
     /**
@@ -245,9 +250,10 @@ class UsersController extends AppController
     /**
      * Método Minha Conta
      *
+     * @param \App\Service\RecuperacaoSenha $recuperacao Injetado pelo container.
      * @return \Cake\Http\Response|null|void Redireciona na adição bem-sucedida ou renderiza a view caso contrário.
      */
-    public function minhaConta()
+    public function minhaConta(RecuperacaoSenha $recuperacao)
     {
         $userAutenticado = $this->Authentication->getResult()->getData();
         $user = $this->Users->get($userAutenticado->id);
@@ -259,7 +265,10 @@ class UsersController extends AppController
             $senhaAlterada = $user->isDirty('password');
             if ($this->Users->save($user)) {
                 if ($senhaAlterada) {
+                    $recuperacao->avisarSenhaAlterada($user);
                     $this->finalizarTodasSessoes();
+                    // A sessão deste navegador também acabou: a mensagem fica numa nova, sem o login.
+                    $this->Authentication->logout();
                     $this->Flash->warning('Como sua senha foi alterada, você precisa logar novamente');
 
                     return $this->redirect(['action' => 'login']);
@@ -428,54 +437,98 @@ class UsersController extends AppController
     }
 
     /**
-     * Verifica se o usuário está autenticado. Se ele forneceu o usuário e senha corretos.
+     * Confere o usuário e a senha, dentro do limite de tentativas.
      *
-     * @access private
-     * @return bool
+     * O AuthenticationMiddleware já conferiu a senha antes desta action: com o limite atingido o resultado
+     * é ignorado, e o logout() do login() o descarta.
+     *
+     * @return \App\Model\Entity\User|null
      */
-    private function validarUsarioSenha(): bool
+    private function validarUsuarioSenha(): ?User
     {
-        $resultLogin = $this->Authentication->getResult();
-        $usuarioSenhaCorreto = $resultLogin->isValid();
-
-        if ($usuarioSenhaCorreto == false) {
-            if (array_search($resultLogin->getStatus(), $this::CREDENCIAL_LOGIN_INCORRETO) !== false) {
-                Seguranca::registrar(
-                    'notice',
-                    Seguranca::LOGIN_CREDENCIAL_INVALIDA,
-                    'Durante o login o usuário errou o usuário ou a senha',
-                    $this->Users->identificacaoDoLogin($this->request->getData('email')),
-                );
-            }
+        $resultado = $this->Authentication->getResult();
+        $email = $this->request->getData('email');
+        $email = is_string($email) ? $email : '';
+        $incorreta = in_array($resultado?->getStatus(), self::CREDENCIAL_LOGIN_INCORRETO, true);
+        // Faltou o e-mail ou a senha: não é um palpite, e não conta.
+        if ($resultado === null || (!$resultado->isValid() && !$incorreta)) {
+            return null;
         }
 
-        return $usuarioSenhaCorreto;
+        $tentativas = $this->fetchTable(LoginTentativasTable::class);
+        if (!$tentativas->registrarSenha((string)$this->request->clientIp(), $email)) {
+            Seguranca::registrar(
+                'warning',
+                Seguranca::LOGIN_BLOQUEADO,
+                'Login recusado pelo limite de tentativas por conta ou por IP',
+                $this->Users->identificacaoDoLogin($email),
+            );
+
+            return null;
+        }
+
+        $user = $resultado->getData();
+        if ($incorreta || !$user instanceof User) {
+            Seguranca::registrar(
+                'notice',
+                Seguranca::LOGIN_CREDENCIAL_INVALIDA,
+                'Durante o login o usuário errou o usuário ou a senha',
+                $this->Users->identificacaoDoLogin($email),
+            );
+
+            return null;
+        }
+
+        $tentativas->liberarSenha($user->email, (string)$this->request->clientIp());
+
+        return $user;
     }
 
     /**
-     * Verifica se o código do Segundo Fator de Autenticação (Two Factor Authentication) está correto.
+     * Confere o código do segundo fator, dentro do limite de tentativas. Cada código vale uma vez.
      *
-     * @access private
-     * @param string $codigoTFA Código de 6 dígitos para verificação
+     * @param \App\Model\Entity\User $user Com a senha já conferida.
+     * @param mixed $codigo O que veio no formulário; aceita espaços, como os aplicativos mostram.
      * @return bool
      */
-    private function validarTFA(string $codigoTFA): bool
+    private function validarTFA(User $user, mixed $codigo): bool
     {
-        $tfaValido = $this->Authentication
-            ->getResult()
-            ->getData()
-            ->valida2fa($codigoTFA);
+        if (User::ignoraVerificacao2fa()) {
+            return true;
+        }
 
-        if ($tfaValido == false) {
+        $tentativas = $this->fetchTable(LoginTentativasTable::class);
+        $ip = (string)$this->request->clientIp();
+        $codigo = is_string($codigo) ? (string)preg_replace('/\s+/', '', $codigo) : '';
+        // O que não tem o formato de um código não é um palpite, e não conta.
+        $temFormato = preg_match('/^\d{6}$/D', $codigo) === 1;
+
+        if ($temFormato && !$tentativas->registrarCodigo($ip, $user->id)) {
+            // Quem chega aqui já acertou a senha: por isso o nível.
+            Seguranca::registrar(
+                'error',
+                Seguranca::LOGIN_2FA_BLOQUEADO,
+                'Muitos códigos errados do 2FA, com a senha certa',
+                $this->Users->identificacaoDoLogin($user->email),
+            );
+
+            return false;
+        }
+
+        $passo = $temFormato ? $user->passoDoCodigo2fa($codigo) : null;
+        if ($passo === null || !$this->Users->gastarCodigo2fa($user->id, $passo)) {
             Seguranca::registrar(
                 'notice',
                 Seguranca::LOGIN_2FA_INVALIDO,
                 'Durante o login o usuário errou o código do 2FA',
-                $this->Users->identificacaoDoLogin($this->request->getData('email')),
+                $this->Users->identificacaoDoLogin($user->email),
             );
-        }
 
-        return $tfaValido;
+            return false;
+        }
+        $tentativas->liberarCodigo($user->id, $ip);
+
+        return true;
     }
 
     /**

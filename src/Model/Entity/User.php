@@ -21,6 +21,7 @@ use function Cake\Core\env;
  * @property string $password
  * @property string|null $tfa_secret
  * @property bool $tfa_ativo
+ * @property int|null $tfa_ultimo_passo Intervalo de 30 segundos do último código do 2FA aceito.
  * @property bool $root Se o usuário e administrador
  * @property int $LENGTH_SECRET_2FA
  * @property \Cake\I18n\DateTime $created
@@ -35,7 +36,7 @@ class User extends Entity
 
     /**
      * Variável de ambiente que, só em desenvolvimento, desliga a verificação do código do 2FA no login
-     * (ver valida2fa()). Fica fora do config/.env.example de propósito.
+     * (ver ignoraVerificacao2fa()). Fica fora do config/.env.example de propósito.
      */
     public const VARIAVEL_IGNORA_2FA = 'DESENVOLVIMENTO_IGNORA_2FA';
 
@@ -57,6 +58,7 @@ class User extends Entity
         'entradas' => true,
         'tfa_secret' => false,
         'tfa_ativo' => false,
+        'tfa_ultimo_passo' => false,
         'root' => false,
     ];
 
@@ -69,6 +71,7 @@ class User extends Entity
         'password',
         'tfa_secret',
         'tfa_ativo',
+        'tfa_ultimo_passo',
         'root',
     ];
 
@@ -139,7 +142,12 @@ class User extends Entity
     }
 
     /**
-     * Se a verificação do 2FA está desligada (só em desenvolvimento, por opção explícita).
+     * Se a verificação do código do 2FA está desligada no login.
+     *
+     * Só com as duas condições: ambiente de desenvolvimento e a variável de ambiente VARIAVEL_IGNORA_2FA
+     * ligada por quem desenvolve. O ambiente sozinho não basta: ele é detectado por `debug` e pelo
+     * config/.env, que uma instalação de produção copiada dos exemplos também pode ter, e aí qualquer
+     * código passaria.
      *
      * @return bool
      */
@@ -150,33 +158,27 @@ class User extends Entity
     }
 
     /**
-     * Verifica se o código do 2FA informado é válido.
-     *
-     * O código só deixa de ser validado com as duas condições: ambiente de desenvolvimento e a variável
-     * de ambiente VARIAVEL_IGNORA_2FA ligada por quem desenvolve. O ambiente sozinho não basta: ele é
-     * detectado por `debug` e pelo config/.env, que uma instalação de produção copiada dos exemplos
-     * também pode ter, e aí qualquer código passaria.
+     * O passo (intervalo de 30 segundos) do código do 2FA, se ele é válido e mais novo que o último aceito.
+     * Quem aceita o código precisa gastá-lo (UsersTable::gastarCodigo2fa()).
      *
      * Com o segredo ilegível, nenhum código é aceito: o administrador gera um QR Code novo.
      *
-     * @param string $secret
-     * @return bool
+     * @param string $codigo
+     * @return int|null Nulo se o código não vale.
      */
-    public function valida2fa(string $secret): bool
+    public function passoDoCodigo2fa(string $codigo): ?int
     {
-        if (self::ignoraVerificacao2fa()) {
-            return true;
-        }
-
         try {
             $segredo = $this->descripSecret2FA();
         } catch (DescriptografiaException $ex) {
             Log::error('Segredo do 2FA ilegível', ['id_entidade' => $this->id, 'motivo' => $ex->getMessage()]);
 
-            return false;
+            return null;
         }
 
-        return (new Google2FA())->verifyKey($segredo, $secret);
+        $passo = (new Google2FA())->verifyKeyNewer($segredo, $codigo, $this->tfa_ultimo_passo ?? 0);
+
+        return is_int($passo) ? $passo : null;
     }
 
     /**

@@ -5,8 +5,15 @@ namespace App\Model\Table;
 
 use App\Auditoria\AuditavelTrait;
 use App\Model\Custom\ValidatorKaw;
+use App\Model\Entity\Categoria;
+use ArrayObject;
+use Cake\Database\Expression\QueryExpression;
+use Cake\Event\EventInterface;
+use Cake\ORM\Query\SelectQuery;
+use Cake\ORM\RulesChecker;
 use Cake\ORM\Table;
 use Cake\Validation\Validator;
+use function Cake\I18n\__;
 
 /**
  * Categorias Model
@@ -31,6 +38,7 @@ use Cake\Validation\Validator;
 class CategoriasTable extends Table
 {
     use AuditavelTrait;
+    use RegistroExcluidoTrait;
 
     /**
      * Initialize method
@@ -52,8 +60,12 @@ class CategoriasTable extends Table
         // auditoria é imutável — guarda só o nome dos campos alterados.
         $this->adicionarAuditoria('categoria', mascararAlteracoes: true);
 
+        // As entradas são excluídas uma a uma pelo ORM, antes da categoria e na mesma transação: apagadas só pela
+        // chave estrangeira do banco (ON DELETE CASCADE), elas sumiriam sem registro na auditoria.
         $this->hasMany('Entradas', [
             'foreignKey' => 'categoria_id',
+            'dependent' => true,
+            'cascadeCallbacks' => true,
         ]);
 
         $this->_validatorClass = ValidatorKaw::class;
@@ -82,6 +94,62 @@ class CategoriasTable extends Table
     }
 
     /**
+     * Returns a rules checker object that will be used for validating
+     * application integrity.
+     *
+     * @param \Cake\ORM\RulesChecker $rules The rules object to be modified.
+     * @return \Cake\ORM\RulesChecker
+     */
+    public function buildRules(RulesChecker $rules): RulesChecker
+    {
+        return $this->recusarRegistroExcluido(
+            $rules,
+            __('Esta categoria foi excluída por outra pessoa. Nada foi salvo.'),
+        );
+    }
+
+    /**
+     * Trava a categoria e depois as entradas dela, até o fim da transação da exclusão, antes de a associação ler
+     * quais entradas excluir. Com a categoria travada, nenhuma entrada é criada nela nem movida para ela; com as
+     * entradas travadas, nenhuma é movida para outra. Sem isso, a exclusão levaria uma entrada que acabou de ir
+     * para outra categoria, e uma recém-criada sumiria sem registro na auditoria.
+     *
+     * @param \Cake\Event\EventInterface<\Cake\ORM\Table> $event
+     * @param \App\Model\Entity\Categoria $categoria
+     * @param \ArrayObject<string, mixed> $options
+     * @return void
+     */
+    public function beforeDelete(EventInterface $event, Categoria $categoria, ArrayObject $options): void
+    {
+        $this->find()->select(['id'])->where(['id' => $categoria->id])->epilog('FOR UPDATE')->toArray();
+        $this->Entradas->find()
+            ->select(['id'])
+            ->where(['categoria_id' => $categoria->id])
+            ->orderBy(['id'])
+            ->epilog('FOR UPDATE')
+            ->toArray();
+    }
+
+    /**
+     * Traz com cada categoria a quantidade de entradas dela (`quantidade_entradas`), contada pelo banco na mesma
+     * consulta: nenhuma entrada é lida.
+     *
+     * @param \Cake\ORM\Query\SelectQuery<\App\Model\Entity\Categoria> $query
+     * @return \Cake\ORM\Query\SelectQuery<\App\Model\Entity\Categoria>
+     */
+    public function findComQuantidadeEntradas(SelectQuery $query): SelectQuery
+    {
+        $quantidade = $this->Entradas->find();
+        $quantidade
+            ->select([$quantidade->func()->count('*')])
+            ->where(fn(QueryExpression $exp) => $exp->equalFields('Entradas.categoria_id', 'Categorias.id'));
+
+        return $query
+            ->select(['quantidade_entradas' => $quantidade])
+            ->enableAutoFields();
+    }
+
+    /**
      * Reordena as categorias no BD.
      * Por padrão as categorias são ordenadas alfabeticamente.
      *
@@ -107,11 +175,17 @@ class CategoriasTable extends Table
         foreach ($novaOrdenacao as $novaPosicao => $nomeCate) {
             $posicao = strripos($nomeCate, '-');
             $idCategoria = substr($nomeCate, ++$posicao);
-            $categoria = $this->get($idCategoria);
+            /** @var \App\Model\Entity\Categoria|null $categoria */
+            $categoria = $this->find()->where(['id' => $idCategoria])->first();
+            // Outra pessoa pode ter excluído a categoria depois da leitura da lista.
+            if ($categoria === null) {
+                continue;
+            }
             $categoria->posicao = $novaPosicao;
             // Reordenação interna, não é ação do usuário: sem isso, cada criação/edição de
-            // categoria geraria registros de 'edicao' a mais na auditoria.
-            $this->save($categoria, ['auditoria_acao' => false]);
+            // categoria geraria registros de 'edicao' a mais na auditoria. E sem as regras: uma
+            // categoria que outra pessoa acabou de excluir não precisa de posição.
+            $this->save($categoria, ['auditoria_acao' => false, 'checkRules' => false]);
             unset($nomeCate, $categoria);
         }
         unset($novaOrdenacao);

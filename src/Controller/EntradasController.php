@@ -4,6 +4,7 @@ declare(strict_types=1);
 namespace App\Controller;
 
 use App\Criptografia\DescriptografiaException;
+use App\Model\Entity\Entrada;
 use App\Service\VerificadorSenhaInseguraInterface;
 use Cake\Event\EventInterface;
 use Cake\Routing\Router;
@@ -44,8 +45,9 @@ class EntradasController extends AppController
     public function add()
     {
         $entrada = $this->Entradas->newEmptyEntity();
-        // Categoria já escolhida no formulário (botão de nova entrada da listagem da categoria).
-        $categoria_selecionada = (int)$this->request->getQuery('categoria', 0);
+        // Categoria já escolhida no formulário: a que foi enviada, quando ele volta com erro, ou a do botão de nova
+        // entrada da listagem da categoria.
+        $categoria_selecionada = (int)$this->request->getData('categoria_id', $this->request->getQuery('categoria', 0));
         if ($this->request->is('post')) {
             $entrada = $this->Entradas->patchEntity($entrada, $this->request->getData());
 
@@ -91,6 +93,10 @@ class EntradasController extends AppController
             if ($this->Entradas->save($entrada)) {
                 $this->Flash->success(__('Salvo com sucesso'));
                 $this->Entradas->reordenar($entrada->categoria_id);
+            } elseif ($this->Entradas->mensagemRegistroExcluido($entrada) !== null) {
+                $this->Flash->error($this->Entradas->mensagemRegistroExcluido($entrada));
+
+                return $this->redirect($this->ondeAEntradaEstava($entrada));
             } else {
                 $this->Flash->error('', ['params' => ['mensagens' => $entrada->getErrors()]]);
             }
@@ -103,6 +109,23 @@ class EntradasController extends AppController
             ->orderBy(['posicao']);
 
         $this->set(compact('entrada', 'categorias'));
+    }
+
+    /**
+     * Para onde voltar quando a entrada não existe mais: a listagem da categoria em que ela estava, ou a lista de
+     * categorias se a categoria também foi excluída.
+     *
+     * @param \App\Model\Entity\Entrada $entrada
+     * @return array<int|string, mixed>
+     */
+    private function ondeAEntradaEstava(Entrada $entrada): array
+    {
+        $idCategoria = $entrada->getOriginal('categoria_id');
+        if (!$this->Entradas->Categorias->exists(['id' => $idCategoria])) {
+            return ['controller' => 'Categorias', 'action' => 'index'];
+        }
+
+        return ['controller' => 'Categorias', 'action' => 'listagemEntradas', $idCategoria];
     }
 
     /**
