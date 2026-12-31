@@ -6,7 +6,7 @@
  */
 
 // Só os nomes: o valor antes/depois é mascarado na gravação (o KAW guarda segredos).
-$camposAlterados = implode(', ', array_map('ucfirst', array_keys((array)$auditoria->alteracoes)));
+$camposAlterados = implode(', ', $auditoria->camposAlterados());
 ?>
 <div class="row">
   <div class="col-sm-auto">
@@ -34,11 +34,11 @@ $camposAlterados = implode(', ', array_map('ucfirst', array_keys((array)$auditor
             <tbody>
                 <tr>
                     <th><?=__('Contexto')?></th>
-                    <td><?=h(ucfirst($auditoria->contexto))?></td>
+                    <td><?=h($auditoria->descricaoContexto())?></td>
                 </tr>
                 <tr>
                     <th><?=__('Ação')?></th>
-                    <td><?=h(ucfirst($auditoria->acao))?></td>
+                    <td><?=h($auditoria->descricaoAcao())?></td>
                 </tr>
                 <tr>
                     <th><?=__('Registro')?></th>

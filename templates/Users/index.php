@@ -33,7 +33,7 @@
         <thead>
             <tr class="text-center titulo-coluna-tabela">
                 <th><?= $this->Paginator->sort('username', __('Nome')) ?></th>
-                <th><?= $this->Paginator->sort('email', 'E-mail') ?></th>
+                <th><?= $this->Paginator->sort('email', __('E-mail')) ?></th>
                 <th><?=__('Ações')?></th>
             </tr>
         </thead>

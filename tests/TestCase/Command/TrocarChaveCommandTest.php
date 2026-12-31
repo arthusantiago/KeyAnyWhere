@@ -9,6 +9,7 @@ use App\Criptografia\DescriptografiaException;
 use Cake\Console\TestSuite\ConsoleIntegrationTestTrait;
 use Cake\Database\Connection;
 use Cake\Datasource\ConnectionManager;
+use Cake\I18n\I18n;
 use Cake\TestSuite\TestCase;
 use function Cake\Core\env;
 
@@ -298,5 +299,44 @@ class TrocarChaveCommandTest extends TestCase
         }
 
         $this->assertSame($cifrados, count(array_merge(...array_values(TrocarChaveCommand::camposCriptografados()))));
+    }
+
+    /**
+     * O resultado e a recusa saem no idioma da instalação.
+     *
+     * @return void
+     */
+    public function testEmEspanhol(): void
+    {
+        $idioma = I18n::getLocale();
+        I18n::setLocale('es');
+        try {
+            $this->exec('trocar_chave --conferir');
+            $this->assertExitSuccess();
+            $this->assertOutputContains('Se abren con la clave actual: 7. Con la nueva: 0.');
+
+            $this->defineVariavel('KEY_CRIPTOGRAFIC_NOVA', $this->chaveAtual);
+            $this->exec('trocar_chave');
+            $this->assertExitError();
+            $this->assertErrorContains('La clave nueva es igual a la actual.');
+            $this->assertErrorContains('No se modificó nada.');
+        } finally {
+            I18n::setLocale($idioma);
+        }
+    }
+
+    /**
+     * O número do registro sai como está no banco, sem separador de milhar.
+     *
+     * @return void
+     */
+    public function testRegistroIlegivelMostraOIdSemFormatar(): void
+    {
+        $this->conexao->update('categorias', ['id' => 1234567, 'nome' => 'ilegível'], ['id' => 1]);
+
+        $this->exec('trocar_chave --conferir');
+
+        $this->assertExitError();
+        $this->assertErrorContains('categorias #1234567 (nome)');
     }
 }

@@ -39,7 +39,7 @@
  */
 ?>
 
-<nav aria-label="breadcrumb" class="bg-light">
+<nav aria-label="<?= h(__('Caminho da página')) ?>" class="bg-light">
 	<ol class="breadcrumb">
 		<?php foreach ($caminho as $parte) : ?>
 			<?php if (is_array($parte)) : ?>

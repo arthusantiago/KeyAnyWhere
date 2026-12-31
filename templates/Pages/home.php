@@ -21,7 +21,7 @@
             <ul class="list-group">
                 <?php foreach($ultimasAlteracoes as $auditoria): ?>
                     <li class="list-group-item d-flex justify-content-between align-items-center">
-                        <span><?=h($auditoria->created . ' - ' . ucfirst($auditoria->contexto) . ' (' . $auditoria->acao . ') por ' . $auditoria->descricaoUsuario())?></span>
+                        <span><?=h(__('{0} - {1} ({2}) por {3}', (string)$auditoria->created, $auditoria->descricaoContexto(), mb_strtolower($auditoria->descricaoAcao()), $auditoria->descricaoUsuario()))?></span>
                         <a class="link-secondary" href="<?=$this->Url->build(['controller' => 'Auditorias', 'action' => 'view', $auditoria->id])?>" title="<?=__('Detalhes')?>"><i class="bi bi-eye"></i></a>
                     </li>
                 <?php endforeach;?>

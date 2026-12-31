@@ -62,4 +62,96 @@ class Auditoria extends Entity
 
         return __('Usuário excluído (#{0})', $this->usuario_id);
     }
+
+    /**
+     * O tipo do registro, para exibição. Um contexto fora da lista (ex.: de um plugin) sai como foi gravado.
+     *
+     * @return string
+     */
+    public function descricaoContexto(): string
+    {
+        $contextos = [
+            'entrada' => __('Entrada'),
+            'categoria' => __('Categoria'),
+            'user' => __('Usuário'),
+            'configuracao' => __('Configuração'),
+            'recuperacao_administrador' => __('Recuperação de administrador'),
+        ];
+
+        return $contextos[$this->contexto] ?? $this->legivel($this->contexto);
+    }
+
+    /**
+     * O que foi feito, para exibição. Uma ação fora da lista (ex.: de um plugin) sai como foi gravada.
+     *
+     * @return string
+     */
+    public function descricaoAcao(): string
+    {
+        $acoes = [
+            'criacao' => __('Criação'),
+            'edicao' => __('Edição'),
+            'exclusao' => __('Exclusão'),
+            'geracao' => __('Geração'),
+            'cancelamento' => __('Cancelamento'),
+            'conclusao' => __('Conclusão'),
+            'recuperacao_administrador' => __('Recuperação de administrador'),
+        ];
+
+        return $acoes[$this->acao] ?? $this->legivel($this->acao);
+    }
+
+    /**
+     * Os nomes dos campos alterados, para exibição. Só os nomes: o valor antes/depois é mascarado na
+     * gravação (o KAW guarda segredos).
+     *
+     * @return array<int, string>
+     */
+    public function camposAlterados(): array
+    {
+        $rotulos = $this->rotulosDosCampos();
+
+        return array_map(
+            fn(int|string $campo): string => $rotulos[$campo] ?? $this->legivel((string)$campo),
+            array_keys((array)$this->alteracoes),
+        );
+    }
+
+    /**
+     * @return array<string, string>
+     */
+    private function rotulosDosCampos(): array
+    {
+        return [
+            // O `username` do usuário é o nome dele; o da entrada, o usuário guardado no cofre.
+            'username' => $this->contexto === 'user' ? __('Nome') : __('Usuário'),
+            'password' => __('Senha'),
+            'titulo' => __('Título'),
+            'link' => __('Link'),
+            'anotacoes' => __('Anotações'),
+            'categoria_id' => __('Categoria'),
+            'posicao' => __('Posição'),
+            'nome' => __('Nome'),
+            'email' => __('E-mail'),
+            'root' => __('Administrador'),
+            'tfa_secret' => __('Chave do segundo fator'),
+            'tfa_ativo' => __('Segundo fator ativo'),
+            'tfa_ultimo_passo' => __('Último código do segundo fator'),
+            'chave' => __('Chave'),
+            'valor' => __('Valor'),
+            'user_id' => __('Usuário'),
+            'token_hash' => __('Identificação do link'),
+            'expires' => __('Validade'),
+            'permite_nova_senha' => __('Permite criar outra senha'),
+        ];
+    }
+
+    /**
+     * @param string $valor
+     * @return string
+     */
+    private function legivel(string $valor): string
+    {
+        return ucfirst($valor);
+    }
 }

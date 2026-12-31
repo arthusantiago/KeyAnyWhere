@@ -11,6 +11,7 @@ use Cake\Console\Arguments;
 use Cake\Console\ConsoleIo;
 use Cake\Console\ConsoleOptionParser;
 use RuntimeException;
+use function Cake\I18n\__;
 
 /**
  * `bin/cake recuperar_administrador`: gera o link que devolve o acesso ao administrador que perdeu o segundo
@@ -31,7 +32,7 @@ class RecuperarAdministradorCommand extends Command
      */
     public static function getDescription(): string
     {
-        return 'Gera um link para o administrador que perdeu o segundo fator cadastrar outro celular.';
+        return __('Gera um link para o administrador que perdeu o segundo fator cadastrar outro celular.');
     }
 
     /**
@@ -44,20 +45,20 @@ class RecuperarAdministradorCommand extends Command
             ->setDescription([
                 static::getDescription(),
                 '',
-                'O link vale 1 hora e só uma vez; gerar outro invalida o anterior. Ele pede a senha atual do '
+                __('O link vale 1 hora e só uma vez; gerar outro invalida o anterior. Ele pede a senha atual do '
                 . 'administrador ou, com --nova-senha, permite criar outra. Se o administrador entrar no sistema '
-                . 'com o segundo fator antigo, o link deixa de valer.',
+                . 'com o segundo fator antigo, o link deixa de valer.'),
             ])
-            ->addArgument('email', ['help' => 'E-mail do administrador. Só é preciso se houver mais de um.'])
-            ->addOption('email-novo', ['help' => 'Troca o e-mail do administrador antes de gerar o link.'])
+            ->addArgument('email', ['help' => __('E-mail do administrador. Só é preciso se houver mais de um.')])
+            ->addOption('email-novo', ['help' => __('Troca o e-mail do administrador antes de gerar o link.')])
             ->addOption('nova-senha', [
-                'help' => 'O link permite criar outra senha: quem o tiver entra na conta.',
+                'help' => __('O link permite criar outra senha: quem o tiver entra na conta.'),
                 'boolean' => true,
             ])
             ->addOption('url', [
-                'help' => 'Endereço da instalação (https://...). Sem ela, vale o APP_FULL_BASE_URL.',
+                'help' => __('Endereço da instalação (https://...). Sem ela, vale o APP_FULL_BASE_URL.'),
             ])
-            ->addOption('cancelar', ['help' => 'Só cancela o link em aberto.', 'boolean' => true]);
+            ->addOption('cancelar', ['help' => __('Só cancela o link em aberto.'), 'boolean' => true]);
     }
 
     /**
@@ -74,7 +75,7 @@ class RecuperarAdministradorCommand extends Command
                 : $this->gerar($recuperacao, $args, $io);
         } catch (RuntimeException $ex) {
             $io->err($ex->getMessage());
-            $io->err('Nada foi alterado.');
+            $io->err(__('Nada foi alterado.'));
 
             return static::CODE_ERROR;
         }
@@ -97,16 +98,16 @@ class RecuperarAdministradorCommand extends Command
 
         $link = $recuperacao->gerarLink($administrador, is_string($emailNovo) ? $emailNovo : null, $novaSenha);
 
-        $io->out(sprintf('Administrador: %s', $link->administrador->email));
-        $io->out(sprintf('Link: %s', $link->endereco($url)));
-        $io->out(sprintf(
-            'Vale até %s (%s), uma vez. O link anterior, se havia, não vale mais.',
+        $io->out(__('Administrador: {0}', $link->administrador->email));
+        $io->out(__('Link: {0}', $link->endereco($url)));
+        $io->out(__(
+            'Vale até {0} ({1}), uma vez. O link anterior, se havia, não vale mais.',
             $link->expira->setTimezone(date_default_timezone_get())->format('d/m/Y H:i'),
             date_default_timezone_get(),
         ));
         $io->out($novaSenha
-            ? 'Quem abrir o link cria outra senha e entra na conta: entregue-o só ao administrador.'
-            : 'O link pede a senha atual. Se ela também foi perdida, rode de novo com --nova-senha.');
+            ? __('Quem abrir o link cria outra senha e entra na conta: entregue-o só ao administrador.')
+            : __('O link pede a senha atual. Se ela também foi perdida, rode de novo com --nova-senha.'));
     }
 
     /**
@@ -118,12 +119,12 @@ class RecuperarAdministradorCommand extends Command
     private function cancelar(RecuperacaoAdministrador $recuperacao, Arguments $args, ConsoleIo $io): void
     {
         if ($args->getOption('email-novo') !== null || $args->getOption('nova-senha')) {
-            throw new RecuperacaoAdministradorException('Use --cancelar sem --email-novo nem --nova-senha.');
+            throw new RecuperacaoAdministradorException(__('Use --cancelar sem --email-novo nem --nova-senha.'));
         }
 
         $io->out($recuperacao->cancelar($recuperacao->administrador($args->getArgument('email')))
-            ? 'Link cancelado.'
-            : 'Não havia um link em aberto.');
+            ? __('Link cancelado.')
+            : __('Não havia um link em aberto.'));
     }
 
     /**
@@ -135,12 +136,12 @@ class RecuperarAdministradorCommand extends Command
         $informada = $args->getOption('url');
         if ($informada === null) {
             return EnderecoBase::configurado() ?? throw new RecuperacaoAdministradorException(
-                'Informe o endereço da instalação em --url (https://...) ou configure o APP_FULL_BASE_URL.',
+                __('Informe o endereço da instalação em --url (https://...) ou configure o APP_FULL_BASE_URL.'),
             );
         }
 
         return EnderecoBase::validar($informada) ?? throw new RecuperacaoAdministradorException(
-            'O endereço de --url precisa ser só https:// e o nome do servidor, como https://senhas.exemplo.com.',
+            __('O endereço de --url precisa ser só https:// e o nome do servidor, como https://senhas.exemplo.com.'),
         );
     }
 }

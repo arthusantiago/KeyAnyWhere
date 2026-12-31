@@ -295,7 +295,7 @@ class CategoriasControllerTest extends TestCase
 
         $this->get('/auditorias/view/' . $junto[0]->id);
         $this->assertResponseOk();
-        $this->assertResponseContains('Exclusao');
+        $this->assertResponseContains('Exclusão');
         $this->assertResponseContains('<td>' . $ids[1] . '</td>');
         $this->get('/auditorias');
         $this->assertResponseOk();

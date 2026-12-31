@@ -61,6 +61,16 @@ class Regional
     }
 
     /**
+     * O idioma ativo no formato do atributo `lang` do HTML (BCP 47): `pt-BR`, `es`.
+     *
+     * @return string
+     */
+    public static function atributoLang(): string
+    {
+        return str_replace('_', '-', I18n::getLocale());
+    }
+
+    /**
      * Aplica o fuso horário e o idioma gravados. Valor vazio ou fora da lista é ignorado (vale o
      * padrão do config/app.php).
      *

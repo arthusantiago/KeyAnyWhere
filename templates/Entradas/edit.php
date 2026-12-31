@@ -52,7 +52,7 @@
           <i class="bi bi-copy" data-clipboard-entrada-id="<?= $entrada->id ?>" data-clipboard-tipo="user"></i>
         </button>
         <button type="button" class="btn btn-secondary btn-revelar" data-revelar="username">
-          <i class="bi bi-eye" aria-hidden="true" title="Revelar" data-revelar="username"></i>
+          <i class="bi bi-eye" aria-hidden="true" title="<?= h(__('Revelar')) ?>" data-revelar="username"></i>
         </button>
       </div>
     </div>
@@ -68,7 +68,7 @@
           <i class="bi bi-copy" data-clipboard-entrada-id="<?= $entrada->id ?>" data-clipboard-tipo="password"></i>
         </button>
         <button type="button" class="btn btn-secondary btn-revelar" data-revelar="password">
-          <i class="bi bi-eye" aria-hidden="true" title="Revelar" data-revelar="password"></i>
+          <i class="bi bi-eye" aria-hidden="true" title="<?= h(__('Revelar')) ?>" data-revelar="password"></i>
         </button>
         <button type="button" class="btn btn-secondary dropdown-toggle dropdown-toggle-split" data-bs-toggle="dropdown" aria-expanded="false"></button>
         <ul class="dropdown-menu">
@@ -84,7 +84,7 @@
       <input type="url" class="form-control inputs" name="link" id="link" value="<?= h($entrada->linkDescrip()) ?>" maxlength="400" placeholder="<?= __('https://link-de-acesso.com.br') ?>">
       <div class="btn-group">
         <a <?= $entrada->linkDescrip() ? 'href="' . h($entrada->linkDescrip()) . '" target="_blank"' : 'href="#"'; ?>>
-          <button type="button" class="btn btn-secondary" title="Abrir link"><i class="bi bi-arrow-up-right-square"></i></button>
+          <button type="button" class="btn btn-secondary" title="<?= h(__('Abrir link')) ?>"><i class="bi bi-arrow-up-right-square"></i></button>
         </a>
       </div>
     </div>

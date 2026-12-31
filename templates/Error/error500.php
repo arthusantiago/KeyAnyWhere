@@ -8,10 +8,14 @@
 use App\Application;
 use Cake\Error\Debugger;
 
-$this->assign('title', $message);
+// Traduzida antes do h(): o escape mudaria o texto procurado. As mensagens do CakePHP estão no domínio
+// `cake` (resources/locales/<idioma>/cake.po); o que não está nele é procurado no `default`.
+$mensagem = __d('cake', $message);
+$this->assign('title', h($mensagem));
 
 if (Application::isTheExecutionEnvironment(Application::DESENVOLVIMENTO)) :
     $this->layout = 'dev_error';
+    $this->assign('title', $mensagem); // o dev_error já escapa o título
     $this->assign('templateName', 'error500.php');
     $this->start('file');
 ?>
@@ -39,5 +43,5 @@ endif;
 
 <h2><?=__('Erro interno do servidor')?></h2>
 <p>
-    <?=h($message)?>
+    <?=h($mensagem)?>
 </p>

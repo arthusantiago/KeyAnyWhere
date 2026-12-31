@@ -35,7 +35,7 @@
 <div class="row">
     <div class="col-sm-5 mb-3">
         <label for="username"><?= __('Nome') ?></label>
-        <input type="text" class="form-control inputs" id="username" name="username" maxlength="50" placeholder="Fulano Tal" required>
+        <input type="text" class="form-control inputs" id="username" name="username" maxlength="50" placeholder="<?= h(__('Fulano Silva')) ?>" required>
     </div>
     <div class="col-sm-5 mb-3">
         <label for="email"><?= __('E-mail') ?></label>

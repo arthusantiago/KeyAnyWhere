@@ -1,4 +1,16 @@
 /**
+ * Texto exibido ao usuário, no idioma da instalação. Os textos são traduzidos no servidor e chegam nos
+ * atributos data-* de templates/element/textosJs.php.
+ *
+ * @param string chave Exemplo: 'senhaCopiada', do atributo data-senha-copiada
+ * @return string A própria chave, se o texto não existir.
+ */
+function textoJs(chave)
+{
+	return document.getElementById('textos-js')?.dataset[chave] ?? chave;
+}
+
+/**
  * Função responsavel por fazer todas as request ao servidor.
  *
  * @param url Pra onde será feita a requisição
@@ -125,7 +137,7 @@ function buscaGenerica(event)
 				})
 				.then(function(resultado){
 					if (!resultado.length) {
-						substituirConteudoLista(destinoHtmlRetorno, [criarItemListaBusca('Não localizado')]);
+						substituirConteudoLista(destinoHtmlRetorno, [criarItemListaBusca(textoJs('buscaSemResultado'))]);
 
 						return;
 					}
@@ -136,17 +148,17 @@ function buscaGenerica(event)
 					substituirConteudoLista(destinoHtmlRetorno, itens);
 				})
 				.catch(function(error){
-					alert('Ocorreu um erro \n\n' + error.message);
+					alert(textoJs('erro') + '\n\n' + error.message);
 				});
 			}
 		};
 
 		paraExecutar = setTimeout(chamadaAoServidor, config.tempoEspera);
-		substituirConteudoLista(destinoHtmlRetorno, [criarItemListaBusca('Buscando...')]);
+		substituirConteudoLista(destinoHtmlRetorno, [criarItemListaBusca(textoJs('buscando'))]);
 	} else {
 		substituirConteudoLista(
 			destinoHtmlRetorno,
-			[criarItemListaBusca('Digite no mínimo ' + config.quantMinCaracter + ' caracteres')],
+			[criarItemListaBusca(textoJs('buscaMinimoCaracteres').replace('%d', config.quantMinCaracter))],
 		);
 	}
 }
@@ -224,7 +236,7 @@ function obterQrCode2FA(event)
 
 		let img = document.createElement('img');
 		img.src = dados2FA.qrCode;
-		img.alt = 'QR Code 2FA';
+		img.alt = textoJs('qrCode2fa');
 		container.appendChild(img);
 
 		// Dados para cadastro manual (textContent, nunca innerHTML)
@@ -233,7 +245,7 @@ function obterQrCode2FA(event)
 		document.getElementById('dadosManuais2FA').classList.remove('d-none');
 	})
 	.catch(function (error) {
-		alert('Ocorreu um erro \n\n' + error.message);
+		alert(textoJs('erro') + '\n\n' + error.message);
 	});
 }
 /* Aplicando o manipulador de evento no elemento HTML*/
@@ -279,7 +291,7 @@ function estaComprometida(event, inputName)
 		input.style.backgroundImage = 'none';
 	})
 	.catch(function (error) {
-		alert('Ocorreu um erro \n\n' + error.message);
+		alert(textoJs('erro') + '\n\n' + error.message);
 	});
 }
 /* Aplicando o manipulador de evento no elemento HTML*/
@@ -367,8 +379,8 @@ let findUserPass = async function (event) {
 					if (!text) {
 						// A entrada não tem esse dado cadastrado (o servidor devolve uma string vazia).
 						const vazio = new Error(body.type == 'user'
-							? 'Esta entrada não tem usuário cadastrado.'
-							: 'Esta entrada não tem senha cadastrada.');
+							? textoJs('usuarioNaoCadastrado')
+							: textoJs('senhaNaoCadastrada'));
 						vazio.name = 'DadoNaoCadastrado';
 						throw vazio;
 					}
@@ -394,7 +406,7 @@ let findUserPass = async function (event) {
 				button,
 				{
 					'trigger': 'manual',
-					'title': body.type == 'user' ? 'Usuário copiado' : 'Senha copiada',
+					'title': body.type == 'user' ? textoJs('usuarioCopiado') : textoJs('senhaCopiada'),
 				}
 			);
 			tooltip.show();
@@ -406,9 +418,9 @@ let findUserPass = async function (event) {
 
         } else {
 			alert(
-				'Funcionalidade não suportada'
-				+ '\n\nSeu navegador não permite cópia automática para área de transferência.'
-				+ '\n\nSolução: navegue até a entrada desejada e copie o conteúdo usando Ctrl+C.'
+				textoJs('copiaNaoSuportada')
+				+ '\n\n' + textoJs('copiaNaoPermitida')
+				+ '\n\n' + textoJs('copiaSolucao')
 			);
         }
     } catch (error) {
@@ -419,9 +431,9 @@ let findUserPass = async function (event) {
 		}
 		console.error(error);
 		alert(
-			'Erro ao copiar para área de transferência.'
-			+ '\n\nSolução: navegue até a entrada desejada e copie o conteúdo usando Ctrl+C.'
-			+ '\n\nDetalhes técnicos: ' + error.message
+			textoJs('copiaErro')
+			+ '\n\n' + textoJs('copiaSolucao')
+			+ '\n\n' + textoJs('detalhesTecnicos') + ': ' + error.message
 		);
     } finally {
 		// Em erro (ou navegador sem suporte) o ícone também volta; chamar de novo não tem efeito.

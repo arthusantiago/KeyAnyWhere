@@ -8,7 +8,7 @@
  */
 ?>
 <!DOCTYPE html>
-<html lang="<?= h(str_replace('_', '-', \Cake\I18n\I18n::getLocale())) ?>">
+<html lang="<?= h(\App\I18n\Regional::atributoLang()) ?>">
 <head>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
